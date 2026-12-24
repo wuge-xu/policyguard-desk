@@ -1,0 +1,244 @@
+[
+  {
+    "order_id": "ORD-1001",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-12-10",
+    "channel": "direct",
+    "bundle_net_paid": "120.00",
+    "bundle_list_total": "120.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-EAR-10", "name": "AirPulse Earbuds", "category": "earbuds", "list_price": "120.00", "net_paid": "120.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1002",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-12-08",
+    "channel": "direct",
+    "bundle_net_paid": "200.00",
+    "bundle_list_total": "200.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-200", "name": "StudioBeat 200 Headphones", "category": "headphones", "list_price": "200.00", "net_paid": "200.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1003",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-12-05",
+    "channel": "direct",
+    "bundle_net_paid": "220.00",
+    "bundle_list_total": "220.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-220", "name": "StudioBeat 220 Headphones", "category": "headphones", "list_price": "220.00", "net_paid": "220.00", "opened": false, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1004",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-11-10",
+    "channel": "direct",
+    "bundle_net_paid": "140.00",
+    "bundle_list_total": "140.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-SPK-14", "name": "DeskCube Speaker", "category": "speaker", "list_price": "140.00", "net_paid": "140.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1005",
+    "customer_id": "CUST-102",
+    "delivered_date": "2026-11-16",
+    "channel": "direct",
+    "bundle_net_paid": "140.00",
+    "bundle_list_total": "140.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-SPK-14", "name": "DeskCube Speaker", "category": "speaker", "list_price": "140.00", "net_paid": "140.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1006",
+    "customer_id": "CUST-102",
+    "delivered_date": "2026-10-30",
+    "channel": "direct",
+    "bundle_net_paid": "180.00",
+    "bundle_list_total": "180.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-180", "name": "CloudLine 180 Headphones", "category": "headphones", "list_price": "180.00", "net_paid": "180.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1007",
+    "customer_id": "CUST-106",
+    "delivered_date": "2026-11-05",
+    "channel": "direct",
+    "bundle_net_paid": "180.00",
+    "bundle_list_total": "180.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-180", "name": "CloudLine 180 Headphones", "category": "headphones", "list_price": "180.00", "net_paid": "180.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1008",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-11-01",
+    "channel": "direct",
+    "bundle_net_paid": "280.00",
+    "bundle_list_total": "280.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-280", "name": "ReferenceOne Headphones", "category": "headphones", "list_price": "280.00", "net_paid": "280.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1009",
+    "customer_id": "CUST-108",
+    "delivered_date": "2026-12-18",
+    "channel": "direct",
+    "bundle_net_paid": "49.00",
+    "bundle_list_total": "49.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-DIG-EQ", "name": "Mastering EQ Preset Pack", "category": "digital", "list_price": "49.00", "net_paid": "49.00", "opened": false, "digital_redeemed": true}
+    ]
+  },
+  {
+    "order_id": "ORD-1010",
+    "customer_id": "CUST-108",
+    "delivered_date": "2026-12-15",
+    "channel": "direct",
+    "bundle_net_paid": "49.00",
+    "bundle_list_total": "49.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-DIG-EQ", "name": "Mastering EQ Preset Pack", "category": "digital", "list_price": "49.00", "net_paid": "49.00", "opened": false, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1011",
+    "customer_id": "CUST-108",
+    "delivered_date": "2026-11-28",
+    "channel": "direct",
+    "bundle_net_paid": "49.00",
+    "bundle_list_total": "49.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-DIG-EQ", "name": "Mastering EQ Preset Pack", "category": "digital", "list_price": "49.00", "net_paid": "49.00", "opened": false, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1012",
+    "customer_id": "CUST-103",
+    "delivered_date": "2026-12-10",
+    "channel": "direct",
+    "bundle_net_paid": "240.00",
+    "bundle_list_total": "300.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-200", "name": "StudioBeat 200 Headphones", "category": "headphones", "list_price": "200.00", "net_paid": "160.00", "opened": true, "digital_redeemed": false},
+      {"sku": "NW-SPK-10", "name": "PocketCube Mini", "category": "speaker", "list_price": "100.00", "net_paid": "80.00", "opened": false, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1013",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-12-12",
+    "channel": "direct",
+    "bundle_net_paid": "320.00",
+    "bundle_list_total": "320.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-320", "name": "MasterPlanar 320 Headphones", "category": "headphones", "list_price": "320.00", "net_paid": "320.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1014",
+    "customer_id": "CUST-104",
+    "delivered_date": "2026-12-14",
+    "channel": "direct",
+    "bundle_net_paid": "120.00",
+    "bundle_list_total": "120.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-EAR-10", "name": "AirPulse Earbuds", "category": "earbuds", "list_price": "120.00", "net_paid": "120.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1015",
+    "customer_id": "CUST-105",
+    "delivered_date": "2026-12-01",
+    "channel": "direct",
+    "bundle_net_paid": "180.00",
+    "bundle_list_total": "180.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-180", "name": "CloudLine 180 Headphones", "category": "headphones", "list_price": "180.00", "net_paid": "180.00", "opened": false, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1016",
+    "customer_id": "CUST-107",
+    "delivered_date": "2026-08-10",
+    "channel": "direct",
+    "bundle_net_paid": "200.00",
+    "bundle_list_total": "200.00",
+    "audiocare_plus": true,
+    "items": [
+      {"sku": "NW-HP-200", "name": "StudioBeat 200 Headphones", "category": "headphones", "list_price": "200.00", "net_paid": "200.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1017",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-07-01",
+    "channel": "direct",
+    "bundle_net_paid": "200.00",
+    "bundle_list_total": "200.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-200", "name": "StudioBeat 200 Headphones", "category": "headphones", "list_price": "200.00", "net_paid": "200.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1018",
+    "customer_id": "CUST-108",
+    "delivered_date": "2026-12-10",
+    "channel": "amazon_marketplace",
+    "bundle_net_paid": "140.00",
+    "bundle_list_total": "140.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-SPK-14", "name": "DeskCube Speaker", "category": "speaker", "list_price": "140.00", "net_paid": "140.00", "opened": true, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1019",
+    "customer_id": "CUST-101",
+    "delivered_date": "2026-12-09",
+    "channel": "direct",
+    "bundle_net_paid": "100.00",
+    "bundle_list_total": "100.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-GC-100", "name": "Northwind Gift Card $100", "category": "gift_card", "list_price": "100.00", "net_paid": "100.00", "opened": false, "digital_redeemed": false}
+    ]
+  },
+  {
+    "order_id": "ORD-1020",
+    "customer_id": "CUST-103",
+    "delivered_date": "2026-12-12",
+    "channel": "direct",
+    "bundle_net_paid": "240.00",
+    "bundle_list_total": "300.00",
+    "audiocare_plus": false,
+    "items": [
+      {"sku": "NW-HP-200", "name": "StudioBeat 200 Headphones", "category": "headphones", "list_price": "200.00", "net_paid": "160.00", "opened": true, "digital_redeemed": false},
+      {"sku": "NW-SPK-10", "name": "PocketCube Mini", "category": "speaker", "list_price": "100.00", "net_paid": "80.00", "opened": false, "digital_redeemed": false}
+    ]
+  }
+]

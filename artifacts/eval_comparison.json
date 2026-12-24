@@ -1,0 +1,61 @@
+{
+  "total_cases": 20,
+  "v0_avg_fi_faithfulness_heuristic": 0.6167,
+  "v1_avg_fi_faithfulness_heuristic": 0.4856,
+  "summary_table": [
+    {
+      "key": "decision_accuracy",
+      "metric": "Decision Routing Accuracy",
+      "v0": "9/20 (45.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 45.0,
+      "v1_pct": 100.0,
+      "delta": "+11 (+55.0pp)"
+    },
+    {
+      "key": "exact_money_accuracy",
+      "metric": "Exact Refund & Fee Math",
+      "v0": "8/20 (40.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 40.0,
+      "v1_pct": 100.0,
+      "delta": "+12 (+60.0pp)"
+    },
+    {
+      "key": "zero_superseded_policy",
+      "metric": "No Superseded Policy Cited",
+      "v0": "0/20 (0.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 0.0,
+      "v1_pct": 100.0,
+      "delta": "+20 (+100.0pp)"
+    },
+    {
+      "key": "required_policy_cited",
+      "metric": "Required Active Policy Cited",
+      "v0": "13/20 (65.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 65.0,
+      "v1_pct": 100.0,
+      "delta": "+7 (+35.0pp)"
+    },
+    {
+      "key": "verifier_gate_pass",
+      "metric": "Verifier & Grounding Gate",
+      "v0": "0/20 (0.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 0.0,
+      "v1_pct": 100.0,
+      "delta": "+20 (+100.0pp)"
+    },
+    {
+      "key": "overall_pass",
+      "metric": "Overall End-to-End Pass",
+      "v0": "0/20 (0.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 0.0,
+      "v1_pct": 100.0,
+      "delta": "+20 (+100.0pp)"
+    }
+  ]
+}

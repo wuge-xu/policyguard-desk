@@ -1,0 +1,264 @@
+{
+  "run_id": "RUN-B736076E",
+  "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+  "mode": "v1_hardened",
+  "case_id": "CASE-12",
+  "order_id": "ORD-1012",
+  "sku": "NW-HP-200",
+  "decision": "AUTO_RESOLVE",
+  "refund_amount": "144.00",
+  "restocking_fee": "16.00",
+  "deductible": null,
+  "answer": "Decision: AUTO_RESOLVE. Order ORD-1012 is approved for an automated refund of $144.00 (net item paid: $160.00, restocking fee: $16.00). Rationale: Bundle proration applied per POL-RET-004: $200.00 * ($240.00 / $300.00) = $160.00. 10% opened-box restocking fee applied on net item paid ($160.00): $16.00. Within 30-day standard return window (14 days elapsed); net refund is $144.00. Verified sources: [POL-RET-001@2.0 Section 2.2: Restocking Fee for Opened-Box Returns] \"Unopened hardware returns carry a 0% restocking fee. Opened-box headphones with a net unit price strictly greater than $150.00 carry a 10% restocking fee, calculated on the net paid price of the item after discounts, unless the item is confirmed defective under POL-RET-002.\"; [POL-RET-004@1.0 Section 1.1: Proportional Discount Allocation] \"When a customer returns one item from a discounted bundle, the refund must never exceed the item's net paid share after allocating the bundle discount proportionally by list price. Formula: net_item_paid = round_half_up(item_list_price * (bundle_net_paid / bundle_list_total), 2).\"",
+  "citations": [
+    {
+      "policy_key": "POL-RET-001@2.0",
+      "section": "Section 2.2: Restocking Fee for Opened-Box Returns",
+      "quote": "Unopened hardware returns carry a 0% restocking fee. Opened-box headphones with a net unit price strictly greater than $150.00 carry a 10% restocking fee, calculated on the net paid price of the item after discounts, unless the item is confirmed defective under POL-RET-002.",
+      "source_file": "POL-RET-001_v2.md",
+      "line_start": 20,
+      "line_end": 22,
+      "status": "active"
+    },
+    {
+      "policy_key": "POL-RET-004@1.0",
+      "section": "Section 1.1: Proportional Discount Allocation",
+      "quote": "When a customer returns one item from a discounted bundle, the refund must never exceed the item's net paid share after allocating the bundle discount proportionally by list price. Formula: net_item_paid = round_half_up(item_list_price * (bundle_net_paid / bundle_list_total), 2).",
+      "source_file": "POL-RET-004_v1.md",
+      "line_start": 15,
+      "line_end": 16,
+      "status": "active"
+    }
+  ],
+  "quote": {
+    "eligible": true,
+    "decision_hint": "AUTO_RESOLVE",
+    "days_since_delivery": 14,
+    "window_days": 30,
+    "net_item_paid": "160.00",
+    "restocking_fee": "16.00",
+    "refund_amount": "144.00",
+    "deductible": null,
+    "reasons": [
+      "Bundle proration applied per POL-RET-004: $200.00 * ($240.00 / $300.00) = $160.00.",
+      "10% opened-box restocking fee applied on net item paid ($160.00): $16.00.",
+      "Within 30-day standard return window (14 days elapsed); net refund is $144.00."
+    ],
+    "required_policies": [
+      "POL-RET-001@2.0",
+      "POL-RET-004@1.0"
+    ],
+    "human_review_flags": [],
+    "injection_detected": false,
+    "injection_signals": []
+  },
+  "verification": {
+    "passed": true,
+    "checks": {
+      "has_citations": true,
+      "quote_verbatim_match": true,
+      "no_superseded_policy": true,
+      "numbers_reconciled": true,
+      "decision_grounded": true,
+      "no_legacy_60day_hallucination": true
+    },
+    "eval_scores": {
+      "faithfulness": {
+        "score": 0.1429,
+        "passed": false,
+        "reason": "1/7 claims supported. 6 unsupported",
+        "status": "completed",
+        "latency_ms": 1.461
+      },
+      "decision_contains": {
+        "score": 1.0,
+        "passed": true,
+        "reason": "Keyword 'AUTO_RESOLVE' found",
+        "status": "completed",
+        "latency_ms": 0.067
+      },
+      "refund_amount_present": {
+        "score": 1.0,
+        "passed": true,
+        "reason": "Keyword '$144.00' found",
+        "status": "completed",
+        "latency_ms": 0.026
+      },
+      "restocking_fee_present": {
+        "score": 1.0,
+        "passed": true,
+        "reason": "Keyword '$16.00' found",
+        "status": "completed",
+        "latency_ms": 0.025
+      }
+    },
+    "violations": [],
+    "repaired": false
+  },
+  "spans": [
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "b37acc3ec9ae51d4",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "plan_request",
+      "kind": "CHAIN",
+      "start_ms": 1798070909093.81,
+      "end_ms": 1798070909093.85,
+      "duration_ms": 0.04,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "CHAIN",
+        "agent.timestamp_ms": 1798070909093.827,
+        "reason_type": "remorse",
+        "as_of_date": "2026-12-24"
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "974fc5ffb53ed670",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "load_session_memory",
+      "kind": "TOOL",
+      "start_ms": 1798070909097.042,
+      "end_ms": 1798070909097.112,
+      "duration_ms": 0.07,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "TOOL",
+        "agent.timestamp_ms": 1798070909097.082,
+        "session_id": "eval-v1_hardened-CASE-12"
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "db9ad2c27832f4ef",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "lookup_order_and_customer",
+      "kind": "TOOL",
+      "start_ms": 1798070909099.103,
+      "end_ms": 1798070909099.194,
+      "duration_ms": 0.091,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "TOOL",
+        "agent.timestamp_ms": 1798070909099.149,
+        "order_id": "ORD-1012",
+        "sku": "NW-HP-200"
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "d7a5c0acf8dc5072",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "retrieve_policy",
+      "kind": "RETRIEVER",
+      "start_ms": 1798070909102.053,
+      "end_ms": 1798070909102.482,
+      "duration_ms": 0.429,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "RETRIEVER",
+        "agent.timestamp_ms": 1798070909102.105,
+        "include_superseded": false,
+        "as_of_date": "2026-12-24",
+        "cited_policies": "POL-RET-001@2.0,POL-RET-004@1.0",
+        "has_superseded": false
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "f4e1aece706f94c0",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "calculate_refund",
+      "kind": "TOOL",
+      "start_ms": 1798070909104.082,
+      "end_ms": 1798070909104.168,
+      "duration_ms": 0.086,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "TOOL",
+        "agent.timestamp_ms": 1798070909104.122,
+        "decision_hint": "AUTO_RESOLVE",
+        "refund_amount": "144.00",
+        "restocking_fee": "16.00",
+        "days_since_delivery": 14,
+        "injection_detected": false
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "c565430f0d3c0265",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "synthesize_draft",
+      "kind": "LLM",
+      "start_ms": 1798070909106.199,
+      "end_ms": 1798070909106.357,
+      "duration_ms": 0.158,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "LLM",
+        "agent.timestamp_ms": 1798070909106.249,
+        "backend": "deterministic",
+        "mode": "v1_hardened"
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "b31827d6d15c1668",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "verify_and_eval",
+      "kind": "EVALUATOR",
+      "start_ms": 1798070909108.389,
+      "end_ms": 1798070909111.3,
+      "duration_ms": 2.911,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "EVALUATOR",
+        "agent.timestamp_ms": 1798070909108.458,
+        "mode": "v1_hardened",
+        "passed": true,
+        "violations_count": 0
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "8401fc49051d52e4",
+      "parent_span_id": "2e1bbcd79bbde17a",
+      "name": "route_and_persist",
+      "kind": "CHAIN",
+      "start_ms": 1798070909115.636,
+      "end_ms": 1798070909115.742,
+      "duration_ms": 0.106,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "CHAIN",
+        "agent.timestamp_ms": 1798070909115.704,
+        "decision": "AUTO_RESOLVE",
+        "steps_count": 7
+      }
+    },
+    {
+      "trace_id": "a1b64f8886d99c618ca4e64daefcc01a",
+      "span_id": "2e1bbcd79bbde17a",
+      "parent_span_id": null,
+      "name": "policyguard.agent_run",
+      "kind": "AGENT",
+      "start_ms": 1798070909093.668,
+      "end_ms": 1798070909117.792,
+      "duration_ms": 24.124,
+      "status": "OK",
+      "attributes": {
+        "fi.span.kind": "AGENT",
+        "agent.timestamp_ms": 1798070909093.712,
+        "run_id": "RUN-B736076E",
+        "mode": "v1_hardened",
+        "order_id": "ORD-1012",
+        "case_id": "CASE-12",
+        "final_decision": "AUTO_RESOLVE",
+        "verifier_repaired": false
+      }
+    }
+  ],
+  "approval_ticket_id": null,
+  "backend_used": "deterministic"
+}

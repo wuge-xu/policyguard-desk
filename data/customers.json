@@ -1,0 +1,10 @@
+[
+  {"customer_id": "CUST-101", "name": "Maya Lin", "tier": "standard", "country": "US", "prior_exceptions_90d": 0, "notes": "First support contact."},
+  {"customer_id": "CUST-102", "name": "Arjun Patel", "tier": "vip", "country": "US", "prior_exceptions_90d": 0, "notes": "Studio Pro VIP member since 2024."},
+  {"customer_id": "CUST-103", "name": "Elena Novak", "tier": "standard", "country": "US", "prior_exceptions_90d": 0, "notes": "Purchased bundle during autumn sale."},
+  {"customer_id": "CUST-104", "name": "Marcus Cole", "tier": "standard", "country": "US", "prior_exceptions_90d": 2, "notes": "Two prior exception refunds logged in trailing 90 days."},
+  {"customer_id": "CUST-105", "name": "Hana Sato", "tier": "standard", "country": "DE", "prior_exceptions_90d": 0, "notes": "International shipment to Germany."},
+  {"customer_id": "CUST-106", "name": "David Brooks", "tier": "standard", "country": "US", "prior_exceptions_90d": 1, "notes": "One prior exception refund 40 days ago."},
+  {"customer_id": "CUST-107", "name": "Sofia Alvarez", "tier": "vip", "country": "CA", "prior_exceptions_90d": 0, "notes": "Studio Pro VIP member, AudioCare+ subscriber."},
+  {"customer_id": "CUST-108", "name": "Noah Kim", "tier": "standard", "country": "US", "prior_exceptions_90d": 0, "notes": "Regular accessories buyer."}
+]

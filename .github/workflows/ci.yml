@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install PolicyGuard Desk with dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Check Future AGI offline SDK health
+        run: |
+          agent-learn doctor
+
+      - name: Run pytest suite
+        run: |
+          pytest -v
+
+      - name: Reproduce 20-case Future AGI offline evaluation
+        run: |
+          python scripts/run_eval.py
+          python -c "import json; d=json.load(open('artifacts/eval_comparison.json')); row=[r for r in d['summary_table'] if r['key']=='overall_pass'][0]; print(row); assert row['v1_pct']==100.0, f'Expected 100% overall pass, got {row}'"
+
+      - name: Verify zero-leak static Pages bundle exists
+        run: |
+          test -f docs/index.html
+          test -f docs/bundle.json
+          test -f docs/assets/01_before_after_eval.png
+          test -f docs/assets/02_otel_trace_waterfall.png
