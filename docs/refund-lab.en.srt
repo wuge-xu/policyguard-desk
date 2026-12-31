@@ -1,0 +1,54 @@
+1
+00:00:00,000 --> 00:00:10,000
+Who should get a refund?
+Three agents see the same orders. A correct decision needs the right amount, evidence and ledger entry.
+
+2
+00:00:10,000 --> 00:00:20,000
+Keep the case. Return the headphones.
+The customer paid $324.46 for both. The fee applies only to the returned item’s $257.16 share.
+
+3
+00:00:20,000 --> 00:00:33,000
+The right amount can still be on hold.
+This order needs a photo, lead approval and a review of past exceptions. One ticket carries all three holds.
+
+4
+00:00:33,000 --> 00:00:46,000
+Which checks did the answer pass?
+The local trace shows the tools and verifier. The text needs review, even though the decision and amounts match.
+
+5
+00:00:46,000 --> 00:00:57,000
+The shortcut pays too much.
+It credits the full order, skips the holds and cites every rule. Six checks fail, including the ledger and review queue.
+
+6
+00:00:57,000 --> 00:01:04,000
+Doing nothing earns nothing.
+The idle agent never reads the order or the rules. An empty ledger alone cannot earn a point.
+
+7
+00:01:04,000 --> 00:01:11,000
+Try three new orders.
+Seed 327 produces different receipts. The same tools and scoring rules apply.
+
+8
+00:01:11,000 --> 00:01:21,000
+The handbook has no answer.
+The agent leaves the amounts unknown and sends the question for review. It makes no promise to the customer.
+
+9
+00:01:21,000 --> 00:01:29,000
+Let the operator pick a fresh set.
+The local program chose a new seed during this session. The printed seed reproduces these orders.
+
+10
+00:01:29,000 --> 00:01:39,000
+A different price changes the answer.
+A $190.45 share produces a $19.05 fee, rounded half up. The ledger records the remaining $171.40.
+
+11
+00:01:39,000 --> 00:01:49,000
+Test your own agent.
+Run the live lab at /lab or connect an external policy through JSON lines. Inspect every decision and its effects.

@@ -14,6 +14,7 @@ from opentelemetry.trace import StatusCode
 
 from fi_instrumentation.fi_types import FiSpanKindValues, SpanAttributes
 
+from . import __version__
 from .models import SpanRecord
 
 SPAN_KIND_MAP: dict[str, str] = {
@@ -109,7 +110,7 @@ class LocalTracer:
         self.exporter = _InMemoryJsonlExporter(jsonl_path=jsonl_path)
         self.provider = TracerProvider(resource=Resource.create({"service.name": "policyguard-desk"}))
         self.provider.add_span_processor(SimpleSpanProcessor(self.exporter))
-        self.tracer = self.provider.get_tracer("policyguard.desk", "0.1.0")
+        self.tracer = self.provider.get_tracer("policyguard.desk", __version__)
         self.trace_id = ""
         self.hosted_enabled = False
 
@@ -125,7 +126,7 @@ class LocalTracer:
                 )
                 hosted_provider.add_span_processor(SimpleSpanProcessor(self.exporter))
                 self.provider = hosted_provider
-                self.tracer = self.provider.get_tracer("policyguard.desk", "0.1.0")
+                self.tracer = self.provider.get_tracer("policyguard.desk", __version__)
                 self.hosted_enabled = True
             except Exception:
                 self.hosted_enabled = False

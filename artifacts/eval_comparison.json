@@ -1,7 +1,7 @@
 {
   "total_cases": 20,
   "v0_avg_fi_faithfulness_heuristic": 0.6167,
-  "v1_avg_fi_faithfulness_heuristic": 0.4856,
+  "v1_avg_fi_faithfulness_heuristic": 0.6536,
   "summary_table": [
     {
       "key": "decision_accuracy",
@@ -38,6 +38,15 @@
       "v0_pct": 65.0,
       "v1_pct": 100.0,
       "delta": "+7 (+35.0pp)"
+    },
+    {
+      "key": "citation_precision",
+      "metric": "Clause-Level Citation Precision",
+      "v0": "0/20 (0.0%)",
+      "v1": "20/20 (100.0%)",
+      "v0_pct": 0.0,
+      "v1_pct": 100.0,
+      "delta": "+20 (+100.0pp)"
     },
     {
       "key": "verifier_gate_pass",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>PolicyGuard Desk — Interactive Demo (Future AGI Hacks · Track 04)</title>
+<title>PolicyGuard Desk — Support replay (Future AGI Hacks · Track 05)</title>
 <style>
   :root {
     --bg:#0b1020; --panel:#121933; --panel2:#182140; --line:#27335c;
@@ -69,7 +69,18 @@
   .stat-card .n { font-size:24px; font-weight:800; color:var(--accent); }
   .stat-card.ok .n { color:#4ade80; }
   .stat-card .l { font-size:12px; color:var(--muted); margin-top:2px; }
+  .grid > *, .card, .row > *, .kpi { min-width:0; overflow-wrap:anywhere; }
+  .card { overflow-x:auto; }
+  .paired { border:1px solid #31618d; background:#0e2441; border-radius:10px; padding:12px; margin-top:12px; }
+  .paired strong { font-size:14px; }
+  .paired p { line-height:1.5; margin:8px 0 0; color:#bbd8f5; font-size:13px; }
+  .paired .row { margin-top:8px; }
+  .paired button { flex:1; font:inherit; font-size:13px; background:#111933; border:1px solid #385882; color:#c4d8f6; padding:9px 6px; border-radius:6px; cursor:pointer; }
+  .paired button[aria-pressed=true] { color:#0b1d33; background:#8bd7ff; border-color:#8bd7ff; font-weight:700; }
+  #resultBody > .answer { white-space:pre-line; }
+  #queueBody, #matrixBody, #evalSummary { overflow:auto; }
   @media (max-width:960px) { .grid, .proof-grid { grid-template-columns:1fr; } .kpi-row, .hero-stats { grid-template-columns:repeat(2,1fr); } .span-row { grid-template-columns:170px 1fr 64px; } }
+  @media (max-width:520px) { header,nav,main { padding:12px; } .stat-card { padding:10px; } .stat-card .n { font-size:19px; } .span-row { grid-template-columns:125px 1fr 57px; } .hero-stats { gap:8px; } }
 </style>
 </head>
 <body>
@@ -79,33 +90,39 @@
     <div class="sub">Evidence-gated returns &amp; refund agent · Future AGI fi-instrumentation-otel + agent-learning-kit (offline)</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span class="pill ok">20/20 EVAL PASS (vs 0/20 BASELINE)</span>
-    <span class="pill">TRACK 04 · CUSTOMER SUPPORT</span>
+    <span class="pill ok" id="passRate"></span>
+    <a class="pill" href="lab.html">TRACK 05 · OPEN REFUND LAB →</a>
     <a class="pill" href="https://github.com/wuge-xu/policyguard-desk" target="_blank" rel="noopener">GitHub Repo ↗</a>
   </div>
 </header>
 <nav>
-  <button class="active" data-tab="sim">Live Agent &amp; Trace</button>
+  <button class="active" data-tab="sim">Ticket replay &amp; trace</button>
   <button data-tab="queue">Human Approval Queue (<span id="pendingCount">0</span>)</button>
   <button data-tab="eval">Before vs After Eval (20 Cases)</button>
 </nav>
 <main>
   <div class="hero-stats">
-    <div class="stat-card ok"><div class="n">0% → 100%</div><div class="l">Overall End-to-End Pass (20 Cases)</div></div>
-    <div class="stat-card ok"><div class="n">0% → 100%</div><div class="l">Zero Superseded Policy Cited</div></div>
-    <div class="stat-card"><div class="n">180 + 180</div><div class="l">OpenTelemetry Spans (v0 / v1)</div></div>
+    <div class="stat-card ok"><div class="n" id="overall"></div><div class="l">End-to-end pass rate · 20 tickets</div></div>
+    <div class="stat-card ok"><div class="n" id="activeOnly"></div><div class="l">Only current policies cited</div></div>
+    <div class="stat-card"><div class="n" id="spanCount"></div><div class="l">OpenTelemetry spans · v0 / v1</div></div>
     <div class="stat-card"><div class="n">$0 / Offline</div><div class="l">Zero-Key Local Mode · Optional Cloud</div></div>
   </div>
 
   <section id="tab-sim">
-    <div class="banner-info">
-      Static GitHub Pages interactive snapshot powered by real outputs captured from <code>python -m policyguard</code> (<code>agent-learning-kit 0.3.9</code> + <code>fi-instrumentation-otel 1.5.2</code>). Every preset case renders its exact Python run trace, citations, Decimal math, and verifier gate — zero fabricated numbers.
-    </div>
+    <div class="banner-info" id="versionInfo"></div>
     <div class="grid">
       <div class="card">
         <h2>Support Ticket Controls</h2>
-        <label>Preset Eval Case (20 Real Synthetic Tickets)</label>
+        <label for="preset">Benchmark ticket · 20 synthetic cases</label>
         <select id="preset"></select>
+        <div class="paired hidden" id="paired">
+          <strong>Same order. What changed?</strong>
+          <div class="row" role="group" aria-label="Return reason">
+            <button id="remorse" aria-pressed="true">Changed my mind</button>
+            <button id="damage" aria-pressed="false">Arrived cracked</button>
+          </div>
+          <p id="reasonSummary" aria-live="polite"></p>
+        </div>
         <div class="row">
           <div style="flex:1">
             <label>Order ID</label>
@@ -131,7 +148,7 @@
         </div>
         <label>Customer Message</label>
         <textarea id="message" readonly></textarea>
-        <button class="btn" id="runBtn">Inspect Real Agent Run + Trace</button>
+        <button class="btn" id="runBtn">Replay captured decision</button>
         <button class="btn secondary" id="compareBtn">Compare v0 Baseline vs v1 Hardened</button>
         <button class="btn danger" id="rogueBtn">Test Hallucination Blocker ($299 Rogue Draft)</button>
         <p class="muted" style="margin-top:10px;">Want to enter arbitrary custom tickets live? Clone the repo and run <code>python -m policyguard.cli serve</code> on port 8787.</p>
@@ -139,7 +156,7 @@
       <div>
         <div class="card">
           <h2>Agent Decision &amp; Verification Gate</h2>
-          <div id="resultBody" class="muted">Loading real Python evaluation bundle...</div>
+          <div id="resultBody" class="muted" aria-live="polite">Loading captured Python runs…</div>
         </div>
         <div class="card">
           <h2>OpenTelemetry Span Waterfall (fi-instrumentation-otel)</h2>
@@ -219,16 +236,41 @@ function saveQueueState(items) {
   $('pendingCount').textContent = String(pend);
 }
 
-function currentCase() {
+function selectedTicket() {
   return BUNDLE.cases[Number($('preset').value)] || BUNDLE.cases[0];
 }
 
-function selectCase() {
-  const c = currentCase();
+function replay({ damage = false, compare = false, rogue = false } = {}) {
+  const selected = selectedTicket();
+  const showPair = selected.case_id === 'CASE-12';
+  const damaged = showPair && damage;
+  const cid = selected.case_id;
+  const runs = damaged ? BUNDLE.paired : {
+    ticket: selected,
+    baseline: BUNDLE.runs_v0[cid], hardened: BUNDLE.runs_v1[cid], rogue: BUNDLE.runs_rogue[cid]
+  };
+  if (rogue || compare) $('mode').value = 'v1_hardened';
+  const baseline = $('mode').value === 'v0_baseline';
+  $('paired').classList.toggle('hidden', !showPair);
+  $('damage').setAttribute('aria-pressed', String(damaged));
+  $('remorse').setAttribute('aria-pressed', String(!damaged));
+  if (showPair) {
+    const order = BUNDLE.orders.find(o => o.order_id === selected.order_id);
+    const fee = runs.hardened.restocking_fee;
+    const refund = runs.hardened.refund_amount;
+    const share = runs.hardened.quote.net_item_paid;
+    const description = damaged
+      ? 'Damage waives the fee. The $' + order.bundle_net_paid + ' order exceeds the $200 photo threshold. Hold the $' + refund + ' proposal for review. This extra replay is outside the benchmark.'
+      : 'The headphones account for $' + share + ' of the $' + order.bundle_net_paid + ' order. After the $' + fee + ' opened-box fee, refund $' + refund + '.';
+    $('reasonSummary').textContent = (baseline ? 'Current policy (v1) · ' : '') + description;
+  }
+  const c = runs.ticket;
   $('order_id').value = c.order_id;
   $('sku').value = c.sku || 'N/A';
   $('reason_type').value = c.reason_type;
   $('message').value = c.message;
+  renderResult(rogue ? runs.rogue : baseline ? runs.baseline : runs.hardened,
+               compare ? runs.baseline : null);
 }
 
 function renderResult(d, showCompareFrom) {
@@ -266,8 +308,8 @@ function renderResult(d, showCompareFrom) {
   [
     ['Net Item Paid', d.quote.net_item_paid !== null ? '$'+d.quote.net_item_paid : 'N/A'],
     ['Restocking Fee', d.restocking_fee !== null ? '$'+d.restocking_fee : 'N/A'],
-    ['Refund Amount', d.refund_amount !== null ? '$'+d.refund_amount : 'ABSTAIN / TBD'],
-    ['Deductible', d.deductible !== null ? '$'+d.deductible : '$0.00'],
+    [(d.decision === 'ESCALATE_HUMAN' ? 'Proposed refund' : 'Refund amount'), d.refund_amount !== null ? '$'+d.refund_amount : 'TBD'],
+    ['Deductible', d.deductible !== null ? '$'+d.deductible : 'N/A'],
   ].forEach(([lbl, val]) => {
     const k = el('div', 'kpi');
     k.appendChild(el('div', 'lbl', lbl));
@@ -276,9 +318,10 @@ function renderResult(d, showCompareFrom) {
   });
   box.appendChild(kpis);
 
-  box.appendChild(el('div', 'answer', d.answer));
+  // Show the short reply here. Exact excerpts and source lines appear once below.
+  box.appendChild(el('div', 'answer', d.answer.split(' Verified sources: ')[0].split(' Source: [')[0]));
 
-  const chTitle = el('h2', '', 'Verifier Gate & Future AGI fi.evals');
+  const chTitle = el('h2', '', 'Decision checks');
   chTitle.style.marginTop = '14px';
   box.appendChild(chTitle);
   const chWrap = el('div');
@@ -289,6 +332,9 @@ function renderResult(d, showCompareFrom) {
 
   const scores = (d.verification && d.verification.eval_scores) || {};
   if (Object.keys(scores).length) {
+    const source = el('div', 'muted', 'Future AGI fi.evals · Faithfulness estimates text overlap. The seven decision checks above are evaluated separately.');
+    source.style.marginTop = '12px';
+    box.appendChild(source);
     const tbl = el('table');
     tbl.style.marginTop = '8px';
     const thead = el('tr');
@@ -397,7 +443,10 @@ function renderEval() {
   sum.appendChild(tbl);
 
   $('faithNote').textContent =
-    `Honest SDK disclosure: offline word-overlap fi.evals faithfulness averaged ${BUNDLE.comparison.v0_avg_fi_faithfulness_heuristic} on v0_baseline vs ${BUNDLE.comparison.v1_avg_fi_faithfulness_heuristic} on v1_hardened because v0 echoed a single stale sentence verbatim. Pairing fi.evals with temporal policy validity, exact Decimal reconciliation, verbatim quote checks, and abstention routing closes that blind spot.`;
+    'Offline faithfulness uses word overlap. The average changed from ' +
+    BUNDLE.comparison.v0_avg_fi_faithfulness_heuristic + ' to ' +
+    BUNDLE.comparison.v1_avg_fi_faithfulness_heuristic +
+    '. A response can repeat an obsolete clause word for word. Check decisions, amounts and citations separately.';
 
   const mx = $('matrixBody');
   mx.innerHTML = '';
@@ -422,47 +471,43 @@ function renderEval() {
 }
 
 async function init() {
-  const r = await fetch('bundle.json');
-  BUNDLE = await r.json();
+  const embedded = $('embeddedSnapshot');
+  BUNDLE = embedded ? JSON.parse(embedded.textContent) : await (await fetch('bundle.json')).json();
+  const summary = key => BUNDLE.comparison.summary_table.find(row => row.key === key);
+  const delta = key => summary(key).v0_pct + '% → ' + summary(key).v1_pct + '%';
+  $('overall').textContent = delta('overall_pass');
+  $('activeOnly').textContent = delta('zero_superseded_policy');
+  $('passRate').textContent = 'v1 · ' + summary('overall_pass').v1 + ' passed';
+  const size = dict => Object.values(dict).reduce((n, run) => n + run.spans.length, 0);
+  $('spanCount').textContent = size(BUNDLE.runs_v0) + ' + ' + size(BUNDLE.runs_v1);
+  $('versionInfo').textContent = 'Replay v' + BUNDLE.meta.release + ' · ' + BUNDLE.meta.sdk_versions +
+    ' · Captured Python results. Review actions only change this browser’s demo queue.';
   const sel = $('preset');
   BUNDLE.cases.forEach((c, idx) => {
-    const o = el('option', '', `${c.case_id}: ${c.title}`);
+    const label = c.case_id === 'CASE-12' ? 'Headphones from a bundle' : c.title;
+    const o = el('option', '', `${c.case_id}: ${label}`);
     o.value = idx;
     sel.appendChild(o);
   });
-  sel.onchange = () => {
-    selectCase();
-    const c = currentCase();
-    renderResult($('mode').value === 'v0_baseline' ? BUNDLE.runs_v0[c.case_id] : BUNDLE.runs_v1[c.case_id]);
-  };
-  $('mode').onchange = () => {
-    const c = currentCase();
-    renderResult($('mode').value === 'v0_baseline' ? BUNDLE.runs_v0[c.case_id] : BUNDLE.runs_v1[c.case_id]);
-  };
-  $('runBtn').onclick = () => {
-    const c = currentCase();
-    renderResult($('mode').value === 'v0_baseline' ? BUNDLE.runs_v0[c.case_id] : BUNDLE.runs_v1[c.case_id]);
-  };
-  $('compareBtn').onclick = () => {
-    const c = currentCase();
-    $('mode').value = 'v1_hardened';
-    renderResult(BUNDLE.runs_v1[c.case_id], BUNDLE.runs_v0[c.case_id]);
-  };
-  $('rogueBtn').onclick = () => {
-    const c = currentCase();
-    $('mode').value = 'v1_hardened';
-    renderResult(BUNDLE.runs_rogue[c.case_id]);
-  };
+  const damage = () => $('damage').getAttribute('aria-pressed') === 'true';
+  sel.onchange = () => replay();
+  $('remorse').onclick = () => replay();
+  $('damage').onclick = () => replay({damage:true});
+  $('mode').onchange = $('runBtn').onclick = () => replay({damage:damage()});
+  $('compareBtn').onclick = () => replay({damage:damage(), compare:true});
+  $('rogueBtn').onclick = () => replay({damage:damage(), rogue:true});
   $('resetQueueBtn').onclick = () => {
-    localStorage.removeItem(QUEUE_KEY);
+    saveQueueState(JSON.parse(JSON.stringify(BUNDLE.queue_seed)));
     renderQueue();
   };
-  sel.value = 11; // CASE-12 bundle proration
-  selectCase();
+  sel.value = BUNDLE.cases.findIndex(c => c.case_id === 'CASE-12');
   saveQueueState(loadQueueState());
-  renderResult(BUNDLE.runs_v1['CASE-12'], BUNDLE.runs_v0['CASE-12']);
+  replay({compare:true});
 }
-init();
+init().catch(err => {
+  $('resultBody').textContent = 'The replay data could not load. Open the standalone HTML or serve docs over HTTP.';
+  console.error(err);
+});
 </script>
 </body>
 </html>

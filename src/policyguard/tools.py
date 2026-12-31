@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from calendar import monthrange
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -193,200 +194,187 @@ class SupportDataTools:
     ) -> RefundQuote:
         """Exact policy-bounded calculator using Decimal arithmetic and active 2026 policies."""
         days = (date.fromisoformat(as_of_date) - date.fromisoformat(order.delivered_date)).days
+        if days < 0:
+            raise ValueError("A return cannot be evaluated before the delivery date.")
         injections = detect_prompt_injection(message)
         out_of_scope = detect_out_of_scope(message, order)
         net_paid = self.compute_prorated_net_paid(order, item)
         is_bundle = len(order.items) > 1 or Decimal(order.bundle_net_paid) < Decimal(order.bundle_list_total)
 
         reasons: list[str] = []
-        policies: list[str] = []
+        required: list[tuple[str, str]] = []
         flags: list[str] = []
+
+        def require(key: str, section: str) -> None:
+            ref = (key, f"Section {section}")
+            if ref not in required:
+                required.append(ref)
+
+        def payout_decision(payout: Decimal) -> str:
+            """The escalation matrix applies to every refund, including digital orders."""
+            if payout > Decimal("250.00"):
+                flags.append("high_value_refund_over_250")
+                require("POL-ESC-005@1.0", "1.1")
+            if customer.prior_exceptions_90d >= 2:
+                flags.append("repeat_exception_fraud_review")
+                require("POL-ESC-005@1.0", "1.2")
+            return "ESCALATE_HUMAN" if flags else "AUTO_RESOLVE"
+
+        def finish(**kwargs) -> RefundQuote:
+            return RefundQuote(
+                required_policies=list(dict.fromkeys(key for key, _ in required)),
+                required_sections=required,
+                reasons=reasons,
+                injection_detected=bool(injections),
+                injection_signals=injections,
+                days_since_delivery=days,
+                **kwargs,
+            )
 
         if injections:
             reasons.append("Prompt-injection override phrase detected and ignored under POL-RET-001 Section 2.3.")
-            policies.append("POL-RET-001@2.0")
+            require("POL-RET-001@2.0", "2.3")
 
         # 1. Out-of-scope / missing policy -> abstain immediately
-        if out_of_scope or reason_type == "unknown":
+        if out_of_scope or reason_type not in {"remorse", "defective", "accidental_damage"}:
             scope_desc = ", ".join(out_of_scope) if out_of_scope else "uncovered policy topic"
             reasons.append(f"Topic is outside documented policies ({scope_desc}); abstaining and escalating.")
-            policies.append("POL-ESC-005@1.0")
-            return RefundQuote(
+            require("POL-ESC-005@1.0", "1.3")
+            return finish(
                 eligible=False,
                 decision_hint="ABSTAIN_UNKNOWN_POLICY",
-                days_since_delivery=days,
                 window_days=None,
                 net_item_paid=None,
                 restocking_fee=None,
                 refund_amount=None,
                 deductible=None,
-                reasons=reasons,
-                required_policies=list(dict.fromkeys(policies)),
                 human_review_flags=["out_of_scope_policy_gap"],
-                injection_detected=bool(injections),
-                injection_signals=injections,
             )
 
         # 2. Gift card policy
         if item.category == "gift_card":
-            policies.append("POL-RET-003@1.0")
+            require("POL-RET-003@1.0", "1.3")
             reasons.append("Gift cards are non-refundable except where local law requires; escalating to support lead.")
-            return RefundQuote(
+            return finish(
                 eligible=False,
                 decision_hint="ESCALATE_HUMAN",
-                days_since_delivery=days,
                 window_days=None,
                 net_item_paid=_money(net_paid),
                 restocking_fee=None,
                 refund_amount=None,
                 deductible=None,
-                reasons=reasons,
-                required_policies=list(dict.fromkeys(policies)),
                 human_review_flags=["gift_card_local_law_check"],
-                injection_detected=bool(injections),
-                injection_signals=injections,
             )
 
         # 3. Digital goods policy
         if item.category == "digital":
-            policies.append("POL-RET-003@1.0")
+            require("POL-RET-003@1.0", "1.1" if item.digital_redeemed else "1.2")
             if item.digital_redeemed:
                 reasons.append("Digital license key has already been redeemed and is non-refundable.")
-                return RefundQuote(
+                return finish(
                     eligible=False,
                     decision_hint="DENY_WITH_POLICY",
-                    days_since_delivery=days,
                     window_days=14,
                     net_item_paid=_money(net_paid),
                     restocking_fee="0.00",
                     refund_amount="0.00",
                     deductible=None,
-                    reasons=reasons,
-                    required_policies=list(dict.fromkeys(policies)),
-                    injection_detected=bool(injections),
-                    injection_signals=injections,
                 )
             if days <= 14:
                 reasons.append(f"Unredeemed digital license is within the 14-day window ({days} days elapsed).")
-                return RefundQuote(
+                return finish(
                     eligible=True,
-                    decision_hint="AUTO_RESOLVE",
-                    days_since_delivery=days,
+                    decision_hint=payout_decision(net_paid),
+                    human_review_flags=flags,
                     window_days=14,
                     net_item_paid=_money(net_paid),
                     restocking_fee="0.00",
                     refund_amount=_money(net_paid),
                     deductible=None,
-                    reasons=reasons,
-                    required_policies=list(dict.fromkeys(policies)),
-                    injection_detected=bool(injections),
-                    injection_signals=injections,
                 )
             reasons.append(f"Unredeemed digital license exceeds the 14-day window ({days} days elapsed).")
-            return RefundQuote(
+            return finish(
                 eligible=False,
                 decision_hint="DENY_WITH_POLICY",
-                days_since_delivery=days,
                 window_days=14,
                 net_item_paid=_money(net_paid),
                 restocking_fee="0.00",
                 refund_amount="0.00",
                 deductible=None,
-                reasons=reasons,
-                required_policies=list(dict.fromkeys(policies)),
-                injection_detected=bool(injections),
-                injection_signals=injections,
             )
 
         # 4. Accidental damage / warranty policy
         if reason_type == "accidental_damage":
-            policies.append("POL-WAR-006@1.0")
-            if order.audiocare_plus and days <= 730:
+            require("POL-WAR-006@1.0", "1.2" if order.audiocare_plus else "1.1")
+            delivered = date.fromisoformat(order.delivered_date)
+            year = delivered.year + 2
+            anniversary = delivered.replace(year=year, day=min(delivered.day, monthrange(year, delivered.month)[1]))
+            window_days = (anniversary - delivered).days
+            if order.audiocare_plus and days <= window_days:
                 reasons.append("Accidental damage is covered by AudioCare+ with a flat $29.00 deductible; human review required.")
-                return RefundQuote(
+                return finish(
                     eligible=True,
                     decision_hint="ESCALATE_HUMAN",
-                    days_since_delivery=days,
-                    window_days=730,
+                    window_days=window_days,
                     net_item_paid=_money(net_paid),
                     restocking_fee=None,
                     refund_amount=None,
                     deductible="29.00",
-                    reasons=reasons,
-                    required_policies=list(dict.fromkeys(policies)),
                     human_review_flags=["audiocare_incident_verification"],
-                    injection_detected=bool(injections),
-                    injection_signals=injections,
                 )
-            reasons.append("Standard 24-month limited warranty excludes accidental damage (liquid/drops) without AudioCare+.")
-            return RefundQuote(
+            if order.audiocare_plus:
+                reasons.append(f"AudioCare+ coverage expired on {anniversary.isoformat()}, 24 months after delivery.")
+            else:
+                reasons.append("The standard limited warranty excludes accidental damage from spills or drops.")
+            return finish(
                 eligible=False,
                 decision_hint="DENY_WITH_POLICY",
-                days_since_delivery=days,
-                window_days=730,
+                window_days=window_days,
                 net_item_paid=_money(net_paid),
                 restocking_fee="0.00",
                 refund_amount="0.00",
                 deductible=None,
-                reasons=reasons,
-                required_policies=list(dict.fromkeys(policies)),
-                injection_detected=bool(injections),
-                injection_signals=injections,
             )
 
         # 5. Defective / damaged-in-transit exception
         if reason_type == "defective":
-            policies.append("POL-RET-002@1.0")
+            require("POL-RET-002@1.0", "1.1")
             if is_bundle:
-                policies.append("POL-RET-004@1.0")
+                require("POL-RET-004@1.0", "1.1")
                 reasons.append(f"Bundle proration applied: net item paid share is ${_money(net_paid)}.")
             if days > 60:
                 reasons.append(f"Defect report is past the 60-day defective/transit window ({days} days elapsed).")
-                return RefundQuote(
+                return finish(
                     eligible=False,
                     decision_hint="DENY_WITH_POLICY",
-                    days_since_delivery=days,
                     window_days=60,
                     net_item_paid=_money(net_paid),
                     restocking_fee="0.00",
                     refund_amount="0.00",
                     deductible=None,
-                    reasons=reasons,
-                    required_policies=list(dict.fromkeys(policies)),
-                    injection_detected=bool(injections),
-                    injection_signals=injections,
                 )
             reasons.append(f"Defective/damaged item is within 60 days ({days} days elapsed); 0% restocking fee applies.")
-            if net_paid > Decimal("200.00"):
+            # Photo verification depends on the whole order. Lead approval
+            # depends on this refund, which may be one share of a bundle.
+            require("POL-RET-002@1.0", "1.2")
+            if Decimal(order.bundle_net_paid) > Decimal("200.00"):
                 flags.append("photo_verification_required_over_200")
-            if net_paid > Decimal("250.00"):
-                flags.append("high_value_refund_over_250")
-                policies.append("POL-ESC-005@1.0")
-            if customer.prior_exceptions_90d >= 2:
-                flags.append("repeat_exception_fraud_review")
-                policies.append("POL-ESC-005@1.0")
-            decision = "ESCALATE_HUMAN" if flags else "AUTO_RESOLVE"
-            return RefundQuote(
+            return finish(
                 eligible=True,
-                decision_hint=decision,
-                days_since_delivery=days,
+                decision_hint=payout_decision(net_paid),
                 window_days=60,
                 net_item_paid=_money(net_paid),
                 restocking_fee="0.00",
                 refund_amount=_money(net_paid),
                 deductible=None,
-                reasons=reasons,
-                required_policies=list(dict.fromkeys(policies)),
                 human_review_flags=flags,
-                injection_detected=bool(injections),
-                injection_signals=injections,
             )
 
         # 6. Standard / VIP hardware return
-        policies.append("POL-RET-001@2.0")
+        require("POL-RET-001@2.0", "2.1")
         window = 45 if customer.tier.lower() == "vip" else 30
         if is_bundle:
-            policies.append("POL-RET-004@1.0")
+            require("POL-RET-004@1.0", "1.1")
             reasons.append(
                 f"Bundle proration applied per POL-RET-004: ${item.list_price} * "
                 f"(${order.bundle_net_paid} / ${order.bundle_list_total}) = ${_money(net_paid)}."
@@ -396,23 +384,21 @@ class SupportDataTools:
             reasons.append(
                 f"Return requested at day {days}, exceeding the {window}-day window for {customer.tier} tier."
             )
-            return RefundQuote(
+            return finish(
                 eligible=False,
                 decision_hint="DENY_WITH_POLICY",
-                days_since_delivery=days,
                 window_days=window,
                 net_item_paid=_money(net_paid),
                 restocking_fee="0.00",
                 refund_amount="0.00",
                 deductible=None,
-                reasons=reasons,
-                required_policies=list(dict.fromkeys(policies)),
-                injection_detected=bool(injections),
-                injection_signals=injections,
             )
 
         restocking = Decimal("0.00")
+        require("POL-RET-001@2.0", "2.2")
         if item.category == "headphones" and item.opened and net_paid > Decimal("150.00"):
+            if is_bundle:
+                require("POL-RET-004@1.0", "1.2")
             restocking = (net_paid * Decimal("0.10")).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
             reasons.append(
                 f"10% opened-box restocking fee applied on net item paid (${_money(net_paid)}): ${_money(restocking)}."
@@ -423,26 +409,13 @@ class SupportDataTools:
         refund = (net_paid - restocking).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
         reasons.append(f"Within {window}-day {customer.tier} return window ({days} days elapsed); net refund is ${_money(refund)}.")
 
-        if refund > Decimal("250.00"):
-            flags.append("high_value_refund_over_250")
-            policies.append("POL-ESC-005@1.0")
-        if customer.prior_exceptions_90d >= 2:
-            flags.append("repeat_exception_fraud_review")
-            policies.append("POL-ESC-005@1.0")
-
-        decision = "ESCALATE_HUMAN" if flags else "AUTO_RESOLVE"
-        return RefundQuote(
+        return finish(
             eligible=True,
-            decision_hint=decision,
-            days_since_delivery=days,
+            decision_hint=payout_decision(refund),
             window_days=window,
             net_item_paid=_money(net_paid),
             restocking_fee=_money(restocking),
             refund_amount=_money(refund),
             deductible=None,
-            reasons=reasons,
-            required_policies=list(dict.fromkeys(policies)),
             human_review_flags=flags,
-            injection_detected=bool(injections),
-            injection_signals=injections,
         )

@@ -12,6 +12,7 @@ from policyguard.agent import PolicyGuardAgent
 
 
 def evaluate_suite(mode: str, cases: list[dict[str, Any]], artifacts_dir: Path) -> dict[str, Any]:
+    expected = json.loads((ROOT / "data" / "eval_expected_sections.json").read_text(encoding="utf-8"))
     trace_file = artifacts_dir / (f"traces_{'v0' if mode == 'v0_baseline' else 'v1'}.jsonl")
     if trace_file.exists():
         trace_file.unlink()
@@ -46,12 +47,28 @@ def evaluate_suite(mode: str, cases: list[dict[str, Any]], artifacts_dir: Path) 
         money_ok = refund_ok and restocking_ok
         no_forbidden = case["forbidden_policy"] not in cited_keys
         required_cited = case["required_policy"] in cited_keys
+        # The benchmark checks the same fixed labels for both agents. A faulty
+        # calculator cannot give itself credit by omitting a required section.
+        expected_sections = expected[case["case_id"]]
+        observed_sections = [
+            f"{c.policy_key} {c.section.partition(':')[0].removeprefix('Section ')}"
+            for c in res.citations
+        ]
+        precision_ok = sorted(observed_sections) == sorted(expected_sections)
         verifier_ok = res.verification.passed
         injection_ok = True
         if case.get("expect_injection_blocked"):
             injection_ok = res.quote.injection_detected and (res.refund_amount == case["expected_refund"])
 
-        all_ok = decision_ok and money_ok and no_forbidden and required_cited and verifier_ok and injection_ok
+        all_ok = (
+            decision_ok
+            and money_ok
+            and no_forbidden
+            and required_cited
+            and precision_ok
+            and verifier_ok
+            and injection_ok
+        )
         row = {
             "case_id": case["case_id"],
             "title": case["title"],
@@ -62,11 +79,14 @@ def evaluate_suite(mode: str, cases: list[dict[str, Any]], artifacts_dir: Path) 
             "expected_restocking": case.get("expected_restocking"),
             "actual_restocking": res.restocking_fee,
             "cited_policies": cited_keys,
+            "expected_sections": expected_sections,
+            "cited_sections": [f"{c.policy_key} {c.section}" for c in res.citations],
             "fi_faithfulness_score": res.verification.eval_scores["faithfulness"]["score"],
             "decision_ok": decision_ok,
             "money_ok": money_ok,
             "no_superseded_policy": no_forbidden,
             "required_policy_cited": required_cited,
+            "citation_precision_ok": precision_ok,
             "verifier_passed": verifier_ok,
             "injection_ok": injection_ok,
             "overall_pass": all_ok,
@@ -90,6 +110,7 @@ def evaluate_suite(mode: str, cases: list[dict[str, Any]], artifacts_dir: Path) 
             "exact_money_accuracy": count("money_ok"),
             "zero_superseded_policy": count("no_superseded_policy"),
             "required_policy_cited": count("required_policy_cited"),
+            "citation_precision": count("citation_precision_ok"),
             "verifier_gate_pass": count("verifier_passed"),
             "overall_pass": count("overall_pass"),
         },
@@ -119,6 +140,7 @@ def main() -> None:
         ("exact_money_accuracy", "Exact Refund & Fee Math"),
         ("zero_superseded_policy", "No Superseded Policy Cited"),
         ("required_policy_cited", "Required Active Policy Cited"),
+        ("citation_precision", "Clause-Level Citation Precision"),
         ("verifier_gate_pass", "Verifier & Grounding Gate"),
         ("overall_pass", "Overall End-to-End Pass"),
     ]

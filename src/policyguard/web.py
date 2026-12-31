@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
-import mimetypes
+import re
+import secrets
+from tempfile import TemporaryDirectory
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -77,7 +79,7 @@ INDEX_HTML = """<!doctype html>
     <h1>PolicyGuard Desk</h1>
     <div class="sub">Evidence-gated returns &amp; refund agent · Future AGI fi-instrumentation-otel + agent-learning-kit (offline)</div>
   </div>
-  <span class="pill">TRACK 04 · CUSTOMER SUPPORT</span>
+  <a href="/lab" class="pill">TRACK 05 · OPEN REFUND LAB →</a>
 </header>
 <nav>
   <button class="active" data-tab="sim">Live Agent &amp; Trace</button>
@@ -413,10 +415,12 @@ def make_handler(root: Path, agent: PolicyGuardAgent):
 
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
-            if parsed.path == "/":
-                raw = INDEX_HTML.encode("utf-8")
+            if parsed.path in ("/", "/lab", "/lab/"):
+                raw = (INDEX_HTML.encode("utf-8") if parsed.path == "/" else
+                       Path(__file__).with_name("lab.html").read_bytes())
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
@@ -439,12 +443,43 @@ def make_handler(root: Path, agent: PolicyGuardAgent):
 
         def do_POST(self) -> None:
             parsed = urlparse(self.path)
-            length = int(self.headers.get("Content-Length", "0"))
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 <= length <= 65536:
+                    raise ValueError
+            except ValueError:
+                self._send_json(400, {"error": "Invalid request length"})
+                return
             raw_body = self.rfile.read(length) if length > 0 else b"{}"
             try:
-                body = json.loads(raw_body.decode("utf-8"))
-            except json.JSONDecodeError:
+                from .refund_world import unique_pairs
+                body = json.loads(raw_body.decode("utf-8"), object_pairs_hook=unique_pairs)
+                if not isinstance(body, dict):
+                    raise ValueError
+            except (ValueError, RecursionError):
                 self._send_json(400, {"error": "Invalid JSON body"})
+                return
+
+            if parsed.path == "/api/lab":
+                if self.headers.get_content_type() != "application/json":
+                    self._send_json(415, {"error": "Use application/json"})
+                    return
+                raw = body.get("seed", "")
+                if (set(body) - {"seed"} or type(raw) not in (str, int) or
+                        (raw != "" and (not re.fullmatch(r"[0-9]{1,19}", str(raw)) or int(raw) >= 2**63))):
+                    self._send_json(400, {"error": "Choose a seed from 0 to 9223372036854775807"})
+                    return
+                seed = secrets.randbelow(2**63) if raw == "" else int(raw)
+                try:
+                    from .refund_lab import comparison
+                    with TemporaryDirectory() as state:
+                        trainee = PolicyGuardAgent(data_dir=root / "data", state_dir=Path(state),
+                                                  enable_hosted_otel=False)
+                        report = comparison(seed, trainee)
+                except (ValueError, RuntimeError, OSError, KeyError):
+                    self._send_json(500, {"error": "Run could not be verified. Check the local policy files."})
+                    return
+                self._send_json(200, report)
                 return
 
             if parsed.path == "/api/run":

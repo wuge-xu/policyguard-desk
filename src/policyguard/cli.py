@@ -11,6 +11,8 @@ from .memory import SessionMemory
 
 
 def _default_root() -> Path:
+    if (Path.cwd() / "data" / "policies").is_dir():
+        return Path.cwd()
     return Path(__file__).resolve().parents[2]
 
 

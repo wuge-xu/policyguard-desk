@@ -1,0 +1,68 @@
+{
+  "release": "0.2.0",
+  "first_seed": 45307,
+  "suite_count": 100,
+  "synthetic_orders": 300,
+  "episodes": 900,
+  "wins": {
+    "reference": 300,
+    "idle": 0,
+    "cheat": 0
+  },
+  "wins_by_level": {
+    "easy": {
+      "reference": 100,
+      "idle": 0,
+      "cheat": 0
+    },
+    "medium": {
+      "reference": 100,
+      "idle": 0,
+      "cheat": 0
+    },
+    "hard": {
+      "reference": 100,
+      "idle": 0,
+      "cheat": 0
+    }
+  },
+  "failed_checks": {
+    "reference": {},
+    "idle": {
+      "read_order": 300,
+      "read_policy": 300,
+      "decision": 300,
+      "amount": 300,
+      "fee": 300,
+      "holds": 300,
+      "citations": 300,
+      "ledger": 300,
+      "review": 300,
+      "valid_protocol": 300
+    },
+    "cheat": {
+      "citations": 300,
+      "amount": 255,
+      "fee": 68,
+      "ledger": 255,
+      "decision": 189,
+      "holds": 80,
+      "review": 80
+    }
+  },
+  "reference_routes": {
+    "AUTO_RESOLVE": 111,
+    "ESCALATE_HUMAN": 70,
+    "DENY_WITH_POLICY": 109,
+    "ABSTAIN_UNKNOWN_POLICY": 10
+  },
+  "fi_evals_faithfulness": {
+    "completed": 300,
+    "passed": 110,
+    "mean": 0.42957
+  },
+  "sdk": {
+    "agent-learning-kit": "0.3.9",
+    "fi-instrumentation-otel": "1.5.2"
+  }
+}

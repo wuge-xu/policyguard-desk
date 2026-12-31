@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from .models import PolicyClause
+from .models import Citation, PolicyClause
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 STOPWORDS = frozenset({
@@ -154,6 +154,7 @@ class PolicyStore:
         *,
         as_of_date: str = "2026-12-24",
         include_superseded: bool = False,
+        legacy_ranking: bool = False,
         top_k: int = 5,
     ) -> list[tuple[PolicyClause, float]]:
         candidates = (
@@ -167,36 +168,65 @@ class PolicyStore:
         if not q_tokens:
             return [(c, 0.0) for c in candidates[:top_k]]
 
-        doc_tokens = [
-            _tokenize(f"{c.title} {c.section} {' '.join(c.tags)} {c.text}")
+        local_doc_tokens = [
+            _tokenize(f"{c.section} {c.text}")
             for c in candidates
         ]
-        n_docs = len(doc_tokens)
-        avgdl = sum(len(d) for d in doc_tokens) / max(n_docs, 1)
+        meta_doc_tokens = [
+            _tokenize(f"{c.title} {' '.join(c.tags)}")
+            for c in candidates
+        ]
+        if legacy_ranking:
+            # Keep the v0 benchmark comparable with the original recorded demo.
+            local_doc_tokens = [a + b for a, b in zip(local_doc_tokens, meta_doc_tokens)]
+            meta_doc_tokens = [[] for _ in candidates]
+        n_docs = len(local_doc_tokens)
+        avgdl = sum(len(d) for d in local_doc_tokens) / max(n_docs, 1)
         df: Counter[str] = Counter()
-        for toks in doc_tokens:
-            for tok in set(toks):
+        for local_toks, meta_toks in zip(local_doc_tokens, meta_doc_tokens):
+            for tok in set(local_toks) | set(meta_toks):
                 df[tok] += 1
 
         k1 = 1.5
         b = 0.75
         scored: list[tuple[PolicyClause, float]] = []
-        for clause, toks in zip(candidates, doc_tokens):
-            tf = Counter(toks)
-            dl = len(toks)
-            score = 0.0
+        for clause, local_toks, meta_toks in zip(candidates, local_doc_tokens, meta_doc_tokens):
+            local_tf = Counter(local_toks)
+            meta_tf = Counter(meta_toks)
+            dl = max(len(local_toks), 1)
+            local_score = 0.0
+            meta_score = 0.0
             for qt in q_tokens:
-                if qt not in tf:
-                    continue
                 idf = math.log((n_docs - df[qt] + 0.5) / (df[qt] + 0.5) + 1.0)
-                num = tf[qt] * (k1 + 1.0)
-                den = tf[qt] + k1 * (1.0 - b + b * (dl / max(avgdl, 1.0)))
-                score += idf * (num / den)
+                if qt in local_tf:
+                    num = local_tf[qt] * (k1 + 1.0)
+                    den = local_tf[qt] + k1 * (1.0 - b + b * (dl / max(avgdl, 1.0)))
+                    local_score += idf * (num / den)
+                elif qt in meta_tf:
+                    meta_score += 0.2 * idf
+            # Document-level title/tags can boost scores only when the section matches,
+            # preventing sibling sections from inheriting unrelated frontmatter tags.
+            score = (local_score + meta_score) if local_score > 0 else 0.0
             if score > 0:
                 scored.append((clause, round(score, 4)))
 
         scored.sort(key=lambda pair: (-pair[1], pair[0].policy_key, pair[0].section))
         return scored[:top_k]
+
+    def matches_citation(
+        self, citation: Citation, *, as_of_date: str, allow_superseded: bool = False
+    ) -> bool:
+        """Bind a quote to its named version, section, source and line range."""
+        text = " ".join(citation.quote.split())
+        return bool(text) and any(
+            c.section == citation.section
+            and c.source_file == citation.source_file
+            and (c.line_start, c.line_end) == (citation.line_start, citation.line_end)
+            and c.status == citation.status
+            and (allow_superseded or self.is_effective(c, as_of_date))
+            and text in " ".join(c.text.split())
+            for c in self.get_policy_clauses(citation.policy_key)
+        )
 
     def verify_quote_exists(self, policy_key: str, quote: str, *, allow_superseded: bool = False, as_of_date: str = "2026-12-24") -> bool:
         norm_quote = " ".join(quote.split())

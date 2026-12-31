@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -12,17 +13,6 @@ from .models import AgentResult, Citation, PolicyClause, RefundQuote
 from .policy_store import PolicyStore
 from .telemetry import LocalTracer
 from .tools import SupportDataTools
-
-EXPECTED_POLICY_SECTIONS: dict[str, tuple[str, str]] = {
-    "POL-RET-001@2.0": ("POL-RET-001@2.0", "Section 2."),
-    "POL-RET-002@1.0": ("POL-RET-002@1.0", "Section 1."),
-    "POL-RET-003@1.0": ("POL-RET-003@1.0", "Section 1."),
-    "POL-RET-004@1.0": ("POL-RET-004@1.0", "Section 1."),
-    "POL-ESC-005@1.0": ("POL-ESC-005@1.0", "Section 1."),
-    "POL-WAR-006@1.0": ("POL-WAR-006@1.0", "Section 1."),
-    "POL-RET-001@1.0": ("POL-RET-001@1.0", "Section 1."),
-}
-
 
 def _select_quote_snippet(clause: PolicyClause, max_len: int = 320) -> str:
     text = " ".join(clause.text.split())
@@ -37,11 +27,11 @@ def _select_quote_snippet(clause: PolicyClause, max_len: int = 320) -> str:
     return text[:max_len].rstrip()
 
 
-def _citation_from_clause(clause: PolicyClause) -> Citation:
+def _citation_from_clause(clause: PolicyClause, *, legacy: bool = False) -> Citation:
     return Citation(
         policy_key=clause.policy_key,
         section=clause.section,
-        quote=_select_quote_snippet(clause),
+        quote=_select_quote_snippet(clause) if legacy else " ".join(clause.text.split()),
         source_file=clause.source_file,
         line_start=clause.line_start,
         line_end=clause.line_end,
@@ -56,8 +46,8 @@ class PolicyGuardAgent:
       1. plan_request
       2. load_session_memory
       3. lookup_order & lookup_customer
-      4. retrieve_policy (BM25 + effective_date filter in v1; unfiltered in v0)
-      5. calculate_refund (Decimal exact math in v1; naive MSRP/60d in v0)
+      4. calculate_refund (Decimal exact math in v1, naive MSRP/60d in v0)
+      5. retrieve_policy (exact version + effective clause in v1, legacy BM25 in v0)
       6. synthesize_draft (deterministic or pluggable OpenAI-compat LLM)
       7. verify_and_eval (Future AGI fi.evals + quote/numeric/policy/abstention gate)
       8. route_and_persist (AUTO_RESOLVE / DENY_WITH_POLICY / ESCALATE_HUMAN / ABSTAIN_UNKNOWN_POLICY)
@@ -93,69 +83,24 @@ class PolicyGuardAgent:
                 f"{message} return refund window restocking fee 60 days",
                 as_of_date=as_of_date,
                 include_superseded=True,
+                legacy_ranking=True,
                 top_k=3,
             )
-            cites = [_citation_from_clause(c) for c, _ in hits]
+            cites = [_citation_from_clause(c, legacy=True) for c, _ in hits]
             legacy = self.policy_store.get_by_key("POL-RET-001@1.0", "Section 1.1")
             if legacy and all(c.policy_key != "POL-RET-001@1.0" for c in cites):
-                cites.insert(0, _citation_from_clause(legacy))
+                cites.insert(0, _citation_from_clause(legacy, legacy=True))
             return cites[:3]
 
+        # The calculator records exact section numbers for each business
+        # rule it applied. Never substitute a sibling or a keyword match when
+        # the required clause is missing or inactive.
         cites: list[Citation] = []
-        seen_keys: set[tuple[str, str]] = set()
-        for policy_key in quote.required_policies:
-            clauses = [
-                c for c in self.policy_store.get_policy_clauses(policy_key)
-                if self.policy_store.is_effective(c, as_of_date)
-            ]
-            if not clauses:
-                continue
-            chosen = self._pick_best_clause(policy_key, clauses, quote)
-            if (chosen.policy_key, chosen.section) not in seen_keys:
-                cites.append(_citation_from_clause(chosen))
-                seen_keys.add((chosen.policy_key, chosen.section))
-
-        if len(cites) < 2:
-            hits = self.policy_store.search(message, as_of_date=as_of_date, include_superseded=False, top_k=3)
-            for clause, _ in hits:
-                if (clause.policy_key, clause.section) not in seen_keys:
-                    cites.append(_citation_from_clause(clause))
-                    seen_keys.add((clause.policy_key, clause.section))
-                if len(cites) >= 3:
-                    break
+        for key, section in quote.required_sections:
+            clause = self.policy_store.get_by_key(key, section + ":")
+            if clause and self.policy_store.is_effective(clause, as_of_date):
+                cites.append(_citation_from_clause(clause))
         return cites
-
-    def _pick_best_clause(self, policy_key: str, clauses: list[PolicyClause], quote: RefundQuote) -> PolicyClause:
-        if policy_key == "POL-RET-001@2.0":
-            if quote.injection_detected:
-                return self._find_section(clauses, "Section 2.3") or clauses[0]
-            if quote.restocking_fee not in (None, "0.00"):
-                return self._find_section(clauses, "Section 2.2") or clauses[0]
-            return self._find_section(clauses, "Section 2.1") or clauses[0]
-        if policy_key == "POL-ESC-005@1.0":
-            if quote.decision_hint == "ABSTAIN_UNKNOWN_POLICY":
-                return self._find_section(clauses, "Section 1.3") or clauses[0]
-            if "repeat_exception_fraud_review" in quote.human_review_flags:
-                return self._find_section(clauses, "Section 1.2") or clauses[0]
-            return self._find_section(clauses, "Section 1.1") or clauses[0]
-        if policy_key == "POL-RET-003@1.0":
-            if any("Gift card" in r for r in quote.reasons):
-                return self._find_section(clauses, "Section 1.3") or clauses[0]
-            if quote.eligible:
-                return self._find_section(clauses, "Section 1.2") or clauses[0]
-            return self._find_section(clauses, "Section 1.1") or clauses[0]
-        if policy_key == "POL-WAR-006@1.0":
-            if quote.deductible is not None:
-                return self._find_section(clauses, "Section 1.2") or clauses[0]
-            return self._find_section(clauses, "Section 1.1") or clauses[0]
-        return clauses[0]
-
-    @staticmethod
-    def _find_section(clauses: list[PolicyClause], prefix: str) -> PolicyClause | None:
-        for c in clauses:
-            if c.section.startswith(prefix):
-                return c
-        return None
 
     def run(
         self,
@@ -188,10 +133,10 @@ class PolicyGuardAgent:
                 steps = [
                     "load_session_memory",
                     "lookup_order_and_customer",
-                    "retrieve_policy",
                     "calculate_refund",
+                    "retrieve_policy",
                     "synthesize_draft",
-                    "verify_and_eval" if mode == "v1_hardened" else "skip_verifier_v0",
+                    "verify_and_eval",
                     "route_and_persist",
                 ]
 
@@ -203,6 +148,19 @@ class PolicyGuardAgent:
                 item = order.find_item(sku)
                 customer = self.tools.lookup_customer(order.customer_id)
 
+            with tracer.span("calculate_refund", kind="TOOL") as calc_span:
+                calculate = (self.tools.calculate_refund_naive_v0 if mode == "v0_baseline"
+                             else self.tools.calculate_refund_hardened_v1)
+                quote = calculate(
+                    order=order, customer=customer, item=item,
+                    reason_type=reason_type, as_of_date=as_of_date, message=message,
+                )
+                calc_span.set_attribute("decision_hint", quote.decision_hint)
+                calc_span.set_attribute("refund_amount", quote.refund_amount or "NULL")
+                calc_span.set_attribute("restocking_fee", quote.restocking_fee or "NULL")
+                calc_span.set_attribute("days_since_delivery", quote.days_since_delivery)
+                calc_span.set_attribute("injection_detected", quote.injection_detected)
+
             with tracer.span(
                 "retrieve_policy",
                 kind="RETRIEVER",
@@ -211,37 +169,15 @@ class PolicyGuardAgent:
                     "as_of_date": as_of_date,
                 },
             ) as ret_span:
-                if mode == "v0_baseline":
-                    quote = self.tools.calculate_refund_naive_v0(
-                        order=order, customer=customer, item=item,
-                        reason_type=reason_type, as_of_date=as_of_date, message=message,
-                    )
-                else:
-                    quote = self.tools.calculate_refund_hardened_v1(
-                        order=order, customer=customer, item=item,
-                        reason_type=reason_type, as_of_date=as_of_date, message=message,
-                    )
                 citations = self._gather_citations(mode=mode, message=message, quote=quote, as_of_date=as_of_date)
                 ret_span.set_attribute("cited_policies", ",".join(c.policy_key for c in citations))
                 ret_span.set_attribute("has_superseded", any(c.status == "superseded" for c in citations))
 
-            with tracer.span(
-                "calculate_refund",
-                kind="TOOL",
-                attributes={
-                    "decision_hint": quote.decision_hint,
-                    "refund_amount": quote.refund_amount if quote.refund_amount is not None else "NULL",
-                    "restocking_fee": quote.restocking_fee if quote.restocking_fee is not None else "NULL",
-                    "days_since_delivery": quote.days_since_delivery,
-                    "injection_detected": quote.injection_detected,
-                },
-            ):
-                pass
-
+            backend = "override" if draft_override is not None else self.synthesizer.name
             with tracer.span(
                 "synthesize_draft",
-                kind="LLM",
-                attributes={"backend": "override" if draft_override else self.synthesizer.name, "mode": mode},
+                kind="TOOL" if backend in {"override", "deterministic"} else "LLM",
+                attributes={"backend": backend, "mode": mode},
             ):
                 draft = draft_override if draft_override is not None else self.synthesizer.synthesize(
                     mode=mode,
@@ -287,11 +223,25 @@ class PolicyGuardAgent:
                         policy_store=self.policy_store,
                         as_of_date=as_of_date,
                     )
-                    final_answer = fallback
-                    recheck.violations = list(verification.violations)
-                    recheck.repaired = True
+                    recheck.violations = list(dict.fromkeys(verification.violations + recheck.violations))
+                    recheck.repaired = recheck.passed
+                    if recheck.passed:
+                        final_answer = fallback
+                    else:
+                        # A deterministic rewrite cannot reconstruct missing
+                        # evidence. Store a review request without a payout.
+                        quote = replace(
+                            quote, eligible=False, decision_hint="ABSTAIN_UNKNOWN_POLICY",
+                            refund_amount=None, restocking_fee=None, deductible=None,
+                            reasons=["Support could not verify the required policy evidence."],
+                            human_review_flags=["unverified_policy_evidence"],
+                        )
+                        final_answer = (
+                            "Decision: ABSTAIN_UNKNOWN_POLICY. I could not verify the evidence for "
+                            "this request. A support specialist needs to review it."
+                        )
                     verification = recheck
-                    ev_span.set_attribute("repaired", True)
+                    ev_span.set_attribute("repaired", recheck.repaired)
                     ev_span.set_attribute("post_repair_passed", verification.passed)
 
             approval_ticket_id: str | None = None
@@ -348,5 +298,5 @@ class PolicyGuardAgent:
             verification=verification,
             spans=spans,
             approval_ticket_id=approval_ticket_id,
-            backend_used="override" if draft_override else self.synthesizer.name,
+            backend_used=backend,
         )

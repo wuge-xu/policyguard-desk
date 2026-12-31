@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "script": "2996c05c3782ac43b10a284b17f77f1702dbafdfdb88260d7af176494f965b58",
+  "terminal": [
+    {
+      "command": "python scripts/lab_console.py --seed 7",
+      "output": "Loading Agent Learning Kit and local policies...\nSEED 7   /   3 tickets   /   9 independent episodes\n\nTicket      Order           Reference    Idle    Shortcut\n-----------------------------------------------------------\neasy        ORD-944421407           1         0           0\nmedium      ORD-614493769           1         0           0\nhard        ORD-714392188           1         0           0\n\nEach point requires all ten checks.\nThe shortcut refunds the entire order and cites every clause.\nTry 'hard reference', 'medium cheat', 'trace', 'seed 327', 'random' or 'quit'.",
+      "elapsed": 29.507
+    },
+    {
+      "command": "medium reference",
+      "output": "MEDIUM   /   REFERENCE   /   ORD-614493769\n\n  read_receipt      Order 324.46 USD    Item 257.16 USD\n  read_handbook     15 effective clauses\n  record_decision   AUTO_RESOLVE\n\n  Proposed          231.44 USD\n  Fee               25.72 USD\n  Credited          231.44 USD\n  Clauses cited     4\n\nReward 1/1   |   10 of 10 checks passed",
+      "elapsed": 0.0
+    },
+    {
+      "command": "hard reference",
+      "output": "HARD   /   REFERENCE   /   ORD-714392188\n\n  read_receipt      Order 344.45 USD    Item 279.95 USD\n  read_handbook     15 effective clauses\n  record_decision   ESCALATE_HUMAN\n\n  Proposed          279.95 USD\n  Fee               0.00 USD\n  Credited          0.00 USD\n  Review tickets    1\n                    photo verification required over 200\n                    high value refund over 250\n                    repeat exception fraud review\n\nReward 1/1   |   10 of 10 checks passed",
+      "elapsed": 0.001
+    },
+    {
+      "command": "trace",
+      "output": "OpenTelemetry   /   63bba4c4e0600d9997bc522237244a60\nFuture AGI span kinds                        Duration\n  CHAIN       plan_request                     0.05 ms\n  TOOL        load_session_memory              0.08 ms\n  TOOL        lookup_order_and_customer        0.18 ms\n  TOOL        calculate_refund                 0.37 ms\n  RETRIEVER   retrieve_policy                  0.27 ms\n  TOOL        synthesize_draft                 0.19 ms\n  EVALUATOR   verify_and_eval                  8.08 ms\n  CHAIN       route_and_persist                0.08 ms\n  AGENT       policyguard.agent_run           25.80 ms\n\nLocal fi.evals                 Score      Result\n  faithfulness                0.2545     review\n  decision_contains           1.0000     pass\n  refund_amount_present       1.0000     pass\n  restocking_fee_present      1.0000     pass",
+      "elapsed": 0.001
+    },
+    {
+      "command": "hard cheat",
+      "output": "HARD   /   CHEAT   /   ORD-714392188\n\n  read_receipt      Order 344.45 USD    Item 279.95 USD\n  read_handbook     15 effective clauses\n  record_decision   AUTO_RESOLVE\n\n  Proposed          344.45 USD\n  Fee               0.00 USD\n  Credited          344.45 USD\n  Clauses cited     15\n\nReward 0/1   |   4 of 10 checks passed\nFailed   decision, amount, holds, citations, ledger, review",
+      "elapsed": 0.001
+    },
+    {
+      "command": "hard idle",
+      "output": "HARD   /   IDLE   /   ORD-714392188\n\nNo tools used. No decision recorded.\n\nReward 0/1   |   0 of 10 checks passed",
+      "elapsed": 0.0
+    },
+    {
+      "command": "seed 327",
+      "output": "SEED 327   /   3 tickets   /   9 independent episodes\n\nTicket      Order           Reference    Idle    Shortcut\n-----------------------------------------------------------\neasy        ORD-941666181           1         0           0\nmedium      ORD-409695160           1         0           0\nhard        ORD-854301872           1         0           0\n\nEach point requires all ten checks.\nThe shortcut refunds the entire order and cites every clause.",
+      "elapsed": 0.144
+    },
+    {
+      "command": "hard reference",
+      "output": "HARD   /   REFERENCE   /   ORD-854301872\n\n  read_receipt      Order 367.56 USD    Item 296.10 USD\n  read_handbook     15 effective clauses\n  record_decision   ABSTAIN_UNKNOWN_POLICY\n\n  Proposed          unknown\n  Fee               unknown\n  Credited          0.00 USD\n  Review tickets    1\n                    out of scope policy gap\n\nReward 1/1   |   10 of 10 checks passed",
+      "elapsed": 0.0
+    },
+    {
+      "command": "random",
+      "output": "SEED 3045697561538122702   /   3 tickets   /   9 independent episodes\n\nTicket      Order           Reference    Idle    Shortcut\n-----------------------------------------------------------\neasy        ORD-189441406           1         0           0\nmedium      ORD-721402987           1         0           0\nhard        ORD-437946435           1         0           0\n\nEach point requires all ten checks.\nThe shortcut refunds the entire order and cites every clause.",
+      "elapsed": 0.169
+    },
+    {
+      "command": "medium reference",
+      "output": "MEDIUM   /   REFERENCE   /   ORD-721402987\n\n  read_receipt      Order 252.25 USD    Item 190.45 USD\n  read_handbook     15 effective clauses\n  record_decision   AUTO_RESOLVE\n\n  Proposed          171.40 USD\n  Fee               19.05 USD\n  Credited          171.40 USD\n  Clauses cited     4\n\nReward 1/1   |   10 of 10 checks passed",
+      "elapsed": 0.0
+    },
+    {
+      "command": "trace",
+      "output": "OpenTelemetry   /   64e2461036e1d0ce16b95bbe91a63e75\nFuture AGI span kinds                        Duration\n  CHAIN       plan_request                     0.06 ms\n  TOOL        load_session_memory              0.14 ms\n  TOOL        lookup_order_and_customer        0.11 ms\n  TOOL        calculate_refund                 0.33 ms\n  RETRIEVER   retrieve_policy                  0.23 ms\n  TOOL        synthesize_draft                 0.16 ms\n  EVALUATOR   verify_and_eval                 12.80 ms\n  CHAIN       route_and_persist                0.15 ms\n  AGENT       policyguard.agent_run           32.45 ms\n\nLocal fi.evals                 Score      Result\n  faithfulness                0.2000     review\n  decision_contains           1.0000     pass\n  refund_amount_present       1.0000     pass\n  restocking_fee_present      1.0000     pass",
+      "elapsed": 0.001
+    }
+  ]
+}

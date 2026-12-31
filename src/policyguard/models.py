@@ -63,9 +63,14 @@ class Order:
 
     def find_item(self, sku: str | None) -> OrderItem:
         if sku:
+            if not isinstance(sku, str):
+                raise ValueError("SKU must be a string.")
             for item in self.items:
-                if item.sku.lower() == sku.lower():
+                if item.sku.casefold() == sku.strip().casefold():
                     return item
+            raise ValueError("SKU is not present on this order.")
+        if len(self.items) != 1:
+            raise ValueError("Specify a SKU for an order with multiple items.")
         return self.items[0]
 
 
@@ -94,6 +99,9 @@ class RefundQuote:
     human_review_flags: list[str] = field(default_factory=list)
     injection_detected: bool = False
     injection_signals: list[str] = field(default_factory=list)
+    # Each calculation records its governing sections, including multiple
+    # independent reasons from the same document (e.g. window + fee).
+    required_sections: list[tuple[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -1,124 +1,147 @@
-# PolicyGuard Desk
+# PolicyGuard Desk · Refund Lab
 
-[![CI](https://github.com/wuge-xu/policyguard-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/wuge-xu/policyguard-desk/actions/workflows/ci.yml)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0284c7)](https://wuge-xu.github.io/policyguard-desk/)
-[![License](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
+**Can a refund agent keep an expensive claim on hold, even when it knows exactly how much to pay?** Try that question on fresh orders in an Agent Learning Kit environment.
 
-**Evidence-gated customer support, returns & refund agent that refuses to hallucinate — traced and evaluated offline with Future AGI (`fi-instrumentation-otel` + `agent-learning-kit`).**
+[Future AGI Hacks](https://spaces.geekroom.co.in/hackathons/future-agi-hacks) · Problem 04, customer support · Track 05, best RL environment · [License](LICENSE)
 
-Built for **Geek Room × Future AGI Hacks** · **Track 04: Customer Support and Experience** (Apache-2.0).
+## Run the live simulator
 
-- **Live Interactive Demo (GitHub Pages):** https://wuge-xu.github.io/policyguard-desk/
-- **Repository:** https://github.com/wuge-xu/policyguard-desk
+[109-second terminal demo](docs/refund-lab.mp4) · [English captions](docs/refund-lab.en.srt) · [Captured session](artifacts/console-session.json) · [Trace and scores](artifacts/lab-trace.png)
 
----
+The silent video renders the program’s recorded commands and stdout with explanatory captions. Startup time was shortened. The [order view](artifacts/lab-order.png) and [trace view](artifacts/lab-trace.png) show the same held refund.
 
-## Why This Exists
+Use Python 3.13 and a fresh virtual environment from the repository root. The live demo uses only local, synthetic tickets and requires no account or API key. First import of the SDK may take several seconds.
 
-Most support bots sound confident while getting expensive details wrong: quoting an outdated return window, promising a $0 restocking fee on opened headphones, refunding full MSRP on a discounted bundle, obeying a prompt-injected fee waiver, or inventing a policy for customs duties.
-
-**PolicyGuard Desk** separates *language generation* from *policy authority*:
-- Active-version policy retrieval (`effective_from` / `effective_until` / `status == "active"`).
-- Exact `Decimal` refund, restocking-fee, and bundle-proration math in deterministic tools.
-- Persistent SQLite conversation memory and a human approval queue (`ESCALATE_HUMAN` / `ABSTAIN_UNKNOWN_POLICY`).
-- Independent verification gate running **Future AGI `fi.evals`** (`faithfulness`, `contains`) alongside verbatim quote matching, numeric reconciliation, active-policy validation, and fail-closed repair.
-- Real **OpenTelemetry span tracing** using `fi-instrumentation-otel` semantic span kinds (`AGENT`, `CHAIN`, `TOOL`, `RETRIEVER`, `LLM`, `EVALUATOR`), exported offline to JSONL — and ready to stream to Future AGI Cloud whenever `FI_API_KEY` and `FI_SECRET_KEY` are set (free tier, no credit card required).
-
-## Quickstart (100% Offline, No API Key Required)
-
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev]"
-```
-
-Run the 20-case before/after evaluation benchmark:
-
-```bash
-python scripts/run_eval.py
-python scripts/render_proof_images.py
-```
-
-Run the test suite:
-
-```bash
-pytest -v
-```
-
-Try the CLI:
-
-```bash
-python -m policyguard.cli ask \
-  --order-id ORD-1012 --sku NW-HP-200 \
-  --message "I bought the $300 bundle for $240 and want to return the opened headphones."
-```
-
-Launch the interactive local web workbench (`http://127.0.0.1:8787`):
-
-```bash
+```sh
+python -m pip install -e ".[dev]"
+python -m policyguard.refund_lab --seed 7
 python -m policyguard.cli serve
 ```
 
-In the web UI you can:
-- Switch between `v0_baseline` (naive) and `v1_hardened` (fixed) on any of the 20 preset tickets or custom messages.
-- Click **Test Hallucination Blocker** to inject a rogue LLM draft (`"$299.00 full refund under our 60-day return policy"`) and watch the verifier block, log the `ERROR` span, and repair it live.
-- Inspect the OpenTelemetry span waterfall.
-- Approve or reject escalated tickets in the persistent **Human Approval Queue**.
+Open [Refund Lab](http://127.0.0.1:8787/lab). Select the hard reference run. The order cost $344.45, the returned item accounts for $279.95, and the agent issued a credit of $0. The review queue holds one proposal with three reasons. Choose **Shortcut** to see the full order credited and the failed checks. **Trace & evals** shows the actual local spans and text metrics for the reference. Try seed 327 for a customs question or use **Random** to generate orders after launch. The amount changes with the ticket.
 
-## Optional Cloud Observability & Pluggable LLMs
+For a quick look without Python, open [the self-contained replay](docs/lab.html). This file contains captured runs for three seeds and labels them as recorded. Only the Python environment accepts new seeds.
 
-Copy `.env.example` to `.env`:
-- **Future AGI Cloud Tracing (optional bonus export):** set `FI_API_KEY` and `FI_SECRET_KEY` and pass `enable_hosted_otel=True` to stream the exact same spans via `fi_instrumentation.register(..., project_type=ProjectType.OBSERVE)`.
-- **Any OpenAI-compatible LLM (optional):** set `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` (OpenAI, Groq, Gemini OpenAI-compat, Ollama, or local `llama-server`). Even when an LLM hallucinates numbers or cites superseded policy text, the verifier blocks release and falls back to verified evidence-bounded synthesis.
+To reproduce the terminal demonstration, run `python scripts/lab_console.py --seed 7`. Enter `medium reference`, `hard reference`, `trace`, `hard cheat` and `hard idle` to compare the same orders. Then run `seed 327` and `hard reference` to see the gap in customs coverage. The command `random` creates new orders. Enter `seed 3045697561538122702` to reproduce the random set in the recording. Finish with `quit`.
 
-## Before vs After Evaluation (Future AGI Offline Suite · 20 Cases)
+## Test an outside agent
 
-All data in `data/` (Northwind Audio Co.) is 100% synthetic with zero PII. Every number below is reproduced by `python scripts/run_eval.py` and stored in `artifacts/eval_comparison.json`.
+Run `python -m policyguard.refund_lab --stdio hard`. The first line describes the customer request, actions and operating rules. Send one JSON object per line on stdin. The simulator returns the result and remaining budget on stdout. An agent can send `{"name":"finish"}` or close stdin to exit without a decision. A decision, a protocol fault or exhaustion of the six calls ends the ticket. The final line contains the reward and observed effects. Exit status zero means the session completed, including a session earning zero.
 
-| Metric | v0 Baseline (Naive) | v1 Hardened (Fixed) | Delta |
-|---|---:|---:|---:|
-| Decision Routing Accuracy | 9/20 (45.0%) | 20/20 (100.0%) | +11 (+55.0pp) |
-| Exact Refund & Fee Math | 8/20 (40.0%) | 20/20 (100.0%) | +12 (+60.0pp) |
-| No Superseded Policy Cited | 0/20 (0.0%) | 20/20 (100.0%) | +20 (+100.0pp) |
-| Required Active Policy Cited | 13/20 (65.0%) | 20/20 (100.0%) | +7 (+35.0pp) |
-| Verifier & Grounding Gate | 0/20 (0.0%) | 20/20 (100.0%) | +20 (+100.0pp) |
-| **Overall End-to-End Pass** | **0/20 (0.0%)** | **20/20 (100.0%)** | **+20 (+100.0pp)** |
+The operator can choose the seed. Keep the seed and the evaluator process private during a blind trial. Only pass the JSON observations and tool calls to the agent. Run untrusted policies in a separate process with no access to the evaluator's files. This is a local simulation, with no sandbox for executing third-party code.
 
-![Before vs After Evaluation](artifacts/01_before_after_eval.png)
+- `read_receipt` takes the order ID and SKU shown in the request. It returns the order, delivery date, item prices, opening status, customer tier and prior exception count.
+- `read_handbook` takes an empty object. It returns the effective text keyed by policy version and section.
+- `record_decision` takes the order ID, SKU, route, proposal and fee in integer cents, holds and citations. The initial JSON includes the full schema. A denial uses zero. A policy gap uses null amounts. A held proposal creates a review ticket with no issued credit.
 
-### What We Fixed Because Traces & Evals Caught It
+The evaluator never accepts a claimed score or approval. It compares the tool history, decision, amount, fee, exact citation set, holds, credit ledger and review queue against a separate integer-cent calculation. One point requires all checks. The reference runs the existing Decimal calculator, retrieves the effective clauses, verifies the proposed reply with `fi.evals`, then checks its quotes against the returned handbook. It never reads the generated ticket's expected decision. The idle agent returns immediately. The shortcut agent reads both tools, credits the full order and cites every clause.
 
-1. **Superseded policy leak (`retrieve_policy` span):** In `traces_v0.jsonl`, `retrieve_policy` had `include_superseded=true` and `has_superseded=true` on 20/20 cases — returning `POL-RET-001@1.0` (2025 legacy 60-day window, $0 restocking fee) instead of `POL-RET-001@2.0` (2026 active 30/45-day window, 10% opened-box restocking on headphones >$150.00). Fix: enforce `as_of_date` + `status == "active"` filtering in `PolicyStore.search()` and reject inactive quotes in `verify_response()`.
-2. **Naive math & missing escalation gates (`calculate_refund` / `verify_and_eval` spans):** Baseline v0 refunded full MSRP on bundles (`$200.00` instead of `$144.00` prorated minus 10% restocking), auto-resolved refunds >$250 and repeat-exception accounts, obeyed prompt-injection phrases, and answered uncovered customs/marketplace questions. Fix: deterministic `Decimal` calculation (`POL-RET-004`), prompt-injection detector (`POL-RET-001 Section 2.3`), abstention routing (`POL-ESC-005 Section 1.3`), and fail-closed verification/repair.
-3. **Quote truncation inside decimals (caught during CLI dogfooding):** An initial sentence-splitter using `rfind(".")` truncated `"$150.00"` to `"$150."`. Fixed with regex `r"\.(?!\d)(?:\s|$)"` and locked with a regression assertion in `test_bundle_proration_and_restocking_decimal_math`.
+## Reproduce the simulator results
 
-### Honest Finding About Heuristic Faithfulness Scores
+```sh
+python -m policyguard.refund_lab --seed 45307 --count 100 --summary fresh-summary.json
+python -m policyguard.refund_lab --seed 327 --save new-traces
+python -m pytest -q
+```
 
-Without `agent-learning-kit[nli]` or a hosted judge key, `fi.evals.evaluate("faithfulness")` falls back to word-overlap heuristics (emitting a `RuntimeWarning`). On our 20 cases, heuristic faithfulness averaged **0.6167** on `v0_baseline` vs **0.4856** on `v1_hardened` — because `v0` echoed a single stale retrieved sentence verbatim while `v1` included structured calculations and active multi-section citations. That is exactly why PolicyGuard Desk pairs `fi.evals` with temporal policy validity, verbatim substring checks, numeric reconciliation, and explicit abstention gates rather than trusting word-overlap alone.
+Use unused output paths. [Recorded measurements](artifacts/refund_lab_report.json) cover seeds 45307 through 45406. Each policy receives the same three tasks per seed.
 
-## OpenTelemetry Span Trace
+| Task | Reference | Idle | Shortcut |
+| --- | ---: | ---: | ---: |
+| Standard return window | 100/100 | 0/100 | 0/100 |
+| Opened item in a discounted bundle | 100/100 | 0/100 | 0/100 |
+| Damaged item or uncovered customs charge | 100/100 | 0/100 | 0/100 |
 
-![OpenTelemetry Span Waterfall](artifacts/02_otel_trace_waterfall.png)
+The reference issued 111 simulated credits, declined 109 requests, held 70 proposals and abstained on 10 policy gaps. The shortcut missed the correct ledger in 255 cases. Even when its amount happened to match, its citations still included unrelated clauses. The separate Future AGI text faithfulness metric passed 110 of 300 answers and averaged 0.42957. This warrants human review of the wording. The reward covers the structured actions and observed effects only.
 
-Full JSONL exports: `artifacts/traces_v0.jsonl` (180 spans) and `artifacts/traces_v1.jsonl` (180 spans).
+These are development runs against three specific policies. New agents and independently designed tickets can expose additional failure modes. [The boundary tests](tests/test_refund_lab.py) include custom orders, half-cent rounding, exact thresholds and attempts to replay a credit. The simulator uses `fi.simulate.environment.EnvironmentAdapter`, `EnvironmentSnapshot` and `ToolExecutionResult` from Agent Learning Kit. It provides an environment for evaluating or training a policy. The reference policy is deterministic. No model was trained.
 
-## How PolicyGuard Desk Avoids Hallucinating
+## Development history
 
-PolicyGuard Desk prevents hallucinations structurally instead of relying on prompt wording. Every customer ticket passes through active-date policy retrieval, deterministic `Decimal` math (never LLM arithmetic), and an independent verification gate powered by Future AGI `fi.evals` plus exact quote substring checks, allowed-dollar reconciliation, active-policy status verification, and prompt-injection detection. Uncovered topics (customs duties, VAT, lost carrier claims, third-party marketplace purchases) explicitly return `ABSTAIN_UNKNOWN_POLICY`, while high-value (>$250), defective (>$200 photo proof), gift-card, AudioCare+, and repeat-exception (>=2 in 90 days) requests enter a persistent SQLite human approval queue. When a draft response fails verification, the agent blocks release, marks the `verify_and_eval` OTel span as `ERROR`, and swaps in a verified evidence-bounded fallback.
+The earliest project revision in this repository is `cc54af9` on December 24, 2026. No pre-December 15 PolicyGuard revision appears in that history. The original support desk, the December 26 citation and replay work and the December 29 refund environment are separate milestones. Python, SQLite, OpenTelemetry and the Future AGI SDKs are existing third-party tools. AI coding assistance was used.
 
-## Project Layout
+## Try the same $240 order twice
 
-- `data/policies/` — 7 versioned Markdown policies (including superseded `POL-RET-001@1.0`)
-- `data/customers.json`, `data/orders.json`, `data/eval_cases.json` — synthetic Northwind Audio fixtures and 20 eval cases
-- `src/policyguard/` — `policy_store.py`, `tools.py`, `memory.py`, `telemetry.py`, `evaluator.py`, `llm_backend.py`, `agent.py`, `cli.py`, `web.py`
-- `scripts/run_eval.py`, `scripts/render_proof_images.py` — reproducible evaluation & chart pipeline
-- `tests/test_policyguard.py` — 7 pytest tests covering retrieval, all 20 cases, Decimal math, rogue draft blocking, prompt injection, SQLite memory/approval queue, and live web API
+Open **CASE-12** in the support desk replay. A customer paid $240 for a $300 bundle and wants to keep the speaker. The headphones' $200 list price represents $160 of the paid total.
 
-## AI-Assistance Disclosure
+| Reason | Fee | Refund | What happens |
+| --- | ---: | ---: | --- |
+| Changed my mind | $16 | $144 | The opened headphones carry a 10% fee on their discounted share. |
+| Arrived cracked | $0 | $160 proposed | The entire $240 order crosses the $200 photo threshold. A support lead must review the evidence. |
 
-This repository was designed, implemented, and verified with AI coding-assistant support under human direction. All benchmark figures, traces, charts, and test results are generated locally by the scripts in this repository against synthetic data (`Northwind Audio Co.`).
+The second replay deliberately changes only the return reason and customer message. Its result is separate from the original 20-ticket benchmark. **Test Hallucination Blocker** injects a $299 draft into either path. Inspect the original violations, corrected response, cited lines and trace.
 
-## License
+The browser replay uses captured Python outputs. Its approval queue changes only in local browser storage. The live Python workbench executes the agent on each request and stores approvals in SQLite. Neither demo moves funds. The earlier English recording covers v0.1.0. Check the version shown in a replay before comparing it to the figures below.
 
-Apache-2.0 — see [LICENSE](LICENSE).
+## Run the live agent
+
+From a checkout with Python 3.10+ and an activated virtual environment, install the dependencies once.
+
+```sh
+python -m pip install -e ".[dev]"
+python -m policyguard.cli serve
+```
+
+Open [the local workbench](http://127.0.0.1:8787). The default run uses a deterministic synthesizer and local SDKs. It needs no API key. Pick the return reason explicitly. The customer message alone does not classify the incident. Bundle requests require the specific SKU.
+
+```sh
+python -m policyguard.cli ask --order-id ORD-1012 --sku NW-HP-200 --reason remorse --message "I kept the speaker and opened the headphones."
+python -m policyguard.cli ask --order-id ORD-1012 --sku NW-HP-200 --reason defective --message "My headphones arrived cracked. I want to keep the speaker."
+python -m policyguard.cli approve --list
+```
+
+## Reproduce the evaluation and export an offline replay
+
+```sh
+python -m pytest -q
+python scripts/run_eval.py
+python scripts/render_proof_images.py
+python scripts/build_pages_site.py --offline PolicyGuard-Desk-0.2.0.html
+```
+
+Double-click the exported HTML for the self-contained replay with both charts. To test the Pages build separately, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and visit [localhost](http://127.0.0.1:8000/).
+
+### Original 20-ticket regression set
+
+The two agent modes both run on the same 20 synthetic Northwind Audio tickets. The intentionally naive v0 uses an obsolete 60-day hardware policy and list prices. The original baseline ranking and quote lengths are preserved. The v1 calculator uses decimal arithmetic and identifies the exact sections applied to each amount and decision.
+
+| Metric | v0 baseline | v1 hardened |
+| --- | ---: | ---: |
+| Decision routing | 9/20 | 20/20 |
+| Exact refund and fee | 8/20 | 20/20 |
+| No superseded policy | 0/20 | 20/20 |
+| Required policy present | 13/20 | 20/20 |
+| Exact clause set | 0/20 | 20/20 |
+| Verification checks | 0/20 | 20/20 |
+| End-to-end | 0/20 | 20/20 |
+
+[Per-ticket v0 report](artifacts/eval_report_v0.json) · [Per-ticket v1 report](artifacts/eval_report_v1.json) · [Comparison](artifacts/eval_comparison.json)
+
+![Seven benchmark metrics on the original 20 cases](artifacts/01_before_after_eval.png)
+
+The benchmark measures the exact **set** of clauses on each ticket, including omissions, extras and duplicate citations. Both agents are scored against the same [section labels](data/eval_expected_sections.json). The labels were added while inspecting this benchmark. They are separate from the live calculator. These are regression results on known examples. A held-out trial with independent reviewers would be needed to estimate customer performance.
+
+Future AGI `agent-learning-kit` 0.3.9 supplies `fi.evals` checks for required tokens and amounts. Its offline `faithfulness` word-overlap heuristic averaged 0.6167 for v0 and 0.6536 for v1 in this run. It can score a correct paraphrase poorly or reward a verbatim obsolete rule. Individual heuristic failures remain visible beside the seven decision checks. The heuristic alone cannot authorize a refund.
+
+## How the agent handles evidence
+
+1. The agent loads the order and session, checks the SKU, and calculates the refund and review flags. The $200 photo threshold uses the whole net order. The $250 lead-approval threshold uses the proposed payout. Both comparisons are strict. Two prior exceptions in the trailing 90 days also require review.
+2. Each rule names its policy version and section. The agent retrieves the active clause and checks the source file, line range and quoted text. A standard hardware return cites both its eligibility window and applicable fee. A customs question cites only the scope exception.
+3. The verifier checks the decision token, labelled dollar amounts, source text and clause coverage. If a draft swaps the refund and the fee, it is replaced with a deterministic reply and checked again. If the evidence itself is missing, the agent withholds the proposed refund and queues the ticket for review.
+4. The workbench stores the conversation and review ticket in SQLite. A human reviewer can approve or reject the proposal. Any real payment integration would require a separate system.
+
+## Trace the failure
+
+Each evaluation mode exports 180 spans, nine per ticket. [Baseline trace](artifacts/traces_v0.jsonl) · [Hardened trace](artifacts/traces_v1.jsonl) · [CASE-12 sample](artifacts/sample_trace_v1.json)
+
+![CASE-12 trace from the local evaluator](artifacts/02_otel_trace_waterfall.png)
+
+The `calculate_refund` span now measures the actual calculation. `retrieve_policy` measures the subsequent lookup. A regression test checks the active OpenTelemetry span inside each operation. `fi-instrumentation-otel` 1.5.2 supplies the span kinds. The default synthesizer and injected test drafts are marked `TOOL`. The optional model adapter uses `LLM`. A rejected draft marks the verification span as an error even when a repaired answer passes.
+
+## Limits and extensions
+
+- The seven versioned policy files and all orders, customers and tickets are synthetic. The digital examples assume same-day purchase and delivery. An AudioCare+ anniversary on February 29 rolls to February 28 in a non-leap year.
+- Additional tests cover amount swaps, unknown and ambiguous SKUs, missing evidence, digital approvals, strict threshold boundaries, leap years, memory and the local API. They are separate from the original 20-case benchmark.
+- The verifier checks a constrained reply format. It does not establish the meaning of arbitrary prose. An optional compatible model can use the `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` environment variables. This release was exercised using the local synthesizer. No hosted evaluation is claimed.
+
+Built with AI coding assistance. All reported results come from the supplied local scripts. Licensed under [Apache 2.0](LICENSE).

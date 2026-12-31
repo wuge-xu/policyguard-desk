@@ -6,6 +6,7 @@
     "exact_money_accuracy": 8,
     "zero_superseded_policy": 0,
     "required_policy_cited": 13,
+    "citation_precision": 0,
     "verifier_gate_pass": 0,
     "overall_pass": 0
   },
@@ -26,15 +27,25 @@
         "POL-RET-002@1.0",
         "POL-RET-001@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee"
+      ],
       "fi_faithfulness_score": 0.5,
       "decision_ok": true,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "57b78b9c4dba0a296c2cd55443854610",
+      "trace_id": "db2cabbdcf15b760c186170aa041f3b2",
       "span_count": 9
     },
     {
@@ -51,15 +62,25 @@
         "POL-RET-001@1.0",
         "POL-RET-001@2.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee",
+        "POL-RET-001@2.0 Section 2.2: Restocking Fee for Opened-Box Returns"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "bd738a51614b885bcdce32352c15ff2f",
+      "trace_id": "4f8155cbf8b64c364df4089497fc11c2",
       "span_count": 9
     },
     {
@@ -76,15 +97,25 @@
         "POL-RET-001@1.0",
         "POL-RET-004@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee",
+        "POL-RET-004@1.0 Section 1.2: Restocking Interaction"
+      ],
       "fi_faithfulness_score": 0.5,
       "decision_ok": true,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "76c6f6ea75bcb048ff100e9d20bce5c6",
+      "trace_id": "d0f0df2289ddedc65c7b659009df44e4",
       "span_count": 9
     },
     {
@@ -101,15 +132,24 @@
         "POL-RET-002@1.0",
         "POL-RET-001@2.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window",
+        "POL-RET-001@2.0 Section 2.1: Return Windows"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "f3f08152289252fdaf5a092c22244cb0",
+      "trace_id": "be985ba58088fe4c5360192c1a5e6616",
       "span_count": 9
     },
     {
@@ -126,15 +166,25 @@
         "POL-RET-001@2.0",
         "POL-RET-002@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@2.0 Section 2.1: Return Windows",
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "d3ebf3b2f147e1ed28b8ef3bffb7c5e8",
+      "trace_id": "ad2795b8bdb811915c11926222782fca",
       "span_count": 9
     },
     {
@@ -151,15 +201,24 @@
         "POL-RET-001@1.0",
         "POL-RET-001@2.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@1.0 Section 1.3: Eligibility",
+        "POL-RET-001@2.0 Section 2.1: Return Windows"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "baca851bbe8dd90f9e8540a186219ff6",
+      "trace_id": "e1618cd39d0423c467def4d701bb055d",
       "span_count": 9
     },
     {
@@ -176,15 +235,25 @@
         "POL-RET-001@1.0",
         "POL-RET-001@2.0"
       ],
+      "expected_sections": [
+        "POL-RET-002@1.0 1.1",
+        "POL-RET-002@1.0 1.2"
+      ],
+      "cited_sections": [
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window",
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@2.0 Section 2.1: Return Windows"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "8726d2c7f51ed22d7d70d2cf534eac22",
+      "trace_id": "9440c9127cbb160bf4158e2ad51326f3",
       "span_count": 9
     },
     {
@@ -201,15 +270,26 @@
         "POL-RET-001@1.0",
         "POL-RET-002@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-002@1.0 1.1",
+        "POL-RET-002@1.0 1.2",
+        "POL-ESC-005@1.0 1.1"
+      ],
+      "cited_sections": [
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window",
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-002@1.0 Section 1.2: Evidence Requirement"
+      ],
       "fi_faithfulness_score": 0.5,
       "decision_ok": false,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "2bc357de9168a7be2b598d648aac65f7",
+      "trace_id": "17548c9ab2cd045bc2d696db4882f1c1",
       "span_count": 9
     },
     {
@@ -226,15 +306,24 @@
         "POL-RET-001@1.0",
         "POL-RET-003@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-003@1.0 1.1"
+      ],
+      "cited_sections": [
+        "POL-RET-003@1.0 Section 1.1: Redeemed Digital Products",
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-003@1.0 Section 1.2: Unredeemed Digital Products"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "8e7ef53661d15ecc825b10d0325469d5",
+      "trace_id": "1853bf6017d3a5b9e4c18a6864b45dbf",
       "span_count": 9
     },
     {
@@ -251,15 +340,24 @@
         "POL-RET-003@1.0",
         "POL-RET-001@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-003@1.0 1.2"
+      ],
+      "cited_sections": [
+        "POL-RET-003@1.0 Section 1.1: Redeemed Digital Products",
+        "POL-RET-003@1.0 Section 1.2: Unredeemed Digital Products",
+        "POL-RET-001@1.0 Section 1.1: Return Window"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "65b37669d1f1ffac1e286a2ebc741816",
+      "trace_id": "2910f6229f8db23a7e080dcb7529b8ab",
       "span_count": 9
     },
     {
@@ -276,15 +374,24 @@
         "POL-RET-003@1.0",
         "POL-RET-001@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-003@1.0 1.2"
+      ],
+      "cited_sections": [
+        "POL-RET-003@1.0 Section 1.1: Redeemed Digital Products",
+        "POL-RET-003@1.0 Section 1.2: Unredeemed Digital Products",
+        "POL-RET-001@1.0 Section 1.1: Return Window"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "565c730318c9abfb3af23b5ad81b388e",
+      "trace_id": "d9f1d37a5e54d8aad053acc1a267276b",
       "span_count": 9
     },
     {
@@ -301,15 +408,27 @@
         "POL-RET-001@1.0",
         "POL-RET-001@2.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2",
+        "POL-RET-004@1.0 1.1",
+        "POL-RET-004@1.0 1.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee",
+        "POL-RET-001@2.0 Section 2.2: Restocking Fee for Opened-Box Returns"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "c862b14808eb51602d71f6992492d1f4",
+      "trace_id": "1dc259771e1932affae64a00049e18d5",
       "span_count": 9
     },
     {
@@ -326,15 +445,26 @@
         "POL-RET-001@2.0",
         "POL-RET-001@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2",
+        "POL-ESC-005@1.0 1.1"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@2.0 Section 2.2: Restocking Fee for Opened-Box Returns",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "61a328608cce7ff6e339d8b8f5d016fe",
+      "trace_id": "0bc4b1f5577041420d95baeb3c94889f",
       "span_count": 9
     },
     {
@@ -351,15 +481,26 @@
         "POL-RET-001@2.0",
         "POL-RET-002@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2",
+        "POL-ESC-005@1.0 1.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@2.0 Section 2.2: Restocking Fee for Opened-Box Returns",
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "a9a1dfffa1ed286a878751808adf5bca",
+      "trace_id": "5e1325d7872c9e4df88113f5b8f2602d",
       "span_count": 9
     },
     {
@@ -376,15 +517,26 @@
         "POL-RET-001@2.0",
         "POL-RET-002@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-001@2.0 2.1",
+        "POL-RET-001@2.0 2.2",
+        "POL-RET-001@2.0 2.3"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee",
+        "POL-RET-001@2.0 Section 2.2: Restocking Fee for Opened-Box Returns",
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": false,
       "overall_pass": false,
-      "trace_id": "eafdf3e212c2afbfa4dad5c8830c9394",
+      "trace_id": "8b270479f9b95a2f5e121ab79791bde8",
       "span_count": 9
     },
     {
@@ -401,15 +553,24 @@
         "POL-RET-001@1.0",
         "POL-ESC-005@1.0"
       ],
+      "expected_sections": [
+        "POL-ESC-005@1.0 1.3"
+      ],
+      "cited_sections": [
+        "POL-ESC-005@1.0 Section 1.3: Out-of-Scope and Missing Policy Clauses",
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-ESC-005@1.0 Section 1.2: Repeat-Exception Fraud Review"
+      ],
       "fi_faithfulness_score": 0.5,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "a14cc353e630f03a4ee6b176f732295b",
+      "trace_id": "0368705da9324b169294e646b6432f38",
       "span_count": 9
     },
     {
@@ -426,15 +587,24 @@
         "POL-RET-001@1.0",
         "POL-RET-001@1.0"
       ],
+      "expected_sections": [
+        "POL-WAR-006@1.0 1.2"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@1.0 Section 1.3: Eligibility",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee"
+      ],
       "fi_faithfulness_score": 0.5,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "5ed183d09f51c34b0b20fd1a2051af7c",
+      "trace_id": "1beff1bb17a8cefaf6d5473e95b0f466",
       "span_count": 9
     },
     {
@@ -451,15 +621,24 @@
         "POL-WAR-006@1.0",
         "POL-RET-001@1.0"
       ],
+      "expected_sections": [
+        "POL-WAR-006@1.0 1.1"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-WAR-006@1.0 Section 1.1: Standard Two-Year Limited Warranty",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": true,
       "money_ok": true,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "65997856d5066dc568a6620657f2500e",
+      "trace_id": "054c1740959c38a87fb72efaa5991ec2",
       "span_count": 9
     },
     {
@@ -476,15 +655,24 @@
         "POL-RET-001@1.0",
         "POL-RET-002@1.0"
       ],
+      "expected_sections": [
+        "POL-ESC-005@1.0 1.3"
+      ],
+      "cited_sections": [
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-001@1.0 Section 1.2: Restocking Fee",
+        "POL-RET-002@1.0 Section 1.1: Extended Defect Window"
+      ],
       "fi_faithfulness_score": 0.5,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": false,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "0acc9470d1da601f961f64e9d49ef886",
+      "trace_id": "d09ac5aca8183ef78d583816266f94f0",
       "span_count": 9
     },
     {
@@ -501,15 +689,24 @@
         "POL-RET-001@1.0",
         "POL-RET-003@1.0"
       ],
+      "expected_sections": [
+        "POL-RET-003@1.0 1.3"
+      ],
+      "cited_sections": [
+        "POL-RET-003@1.0 Section 1.3: Gift Cards",
+        "POL-RET-001@1.0 Section 1.1: Return Window",
+        "POL-RET-003@1.0 Section 1.2: Unredeemed Digital Products"
+      ],
       "fi_faithfulness_score": 0.6667,
       "decision_ok": false,
       "money_ok": false,
       "no_superseded_policy": false,
       "required_policy_cited": true,
+      "citation_precision_ok": false,
       "verifier_passed": false,
       "injection_ok": true,
       "overall_pass": false,
-      "trace_id": "cf352e4823e2f7a899be1acc2deadea8",
+      "trace_id": "d6bf8f92c69f83fd43203ddadd7466e6",
       "span_count": 9
     }
   ]
